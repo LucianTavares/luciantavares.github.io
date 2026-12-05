@@ -124,6 +124,10 @@
   --border-width: 1px;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+  /* Side of a square control, such as an icon only button. */
+  --size-control: 2.25rem;
+  /* How far a main action rises under the pointer. */
+  --offset-hover-lift: -2px;
 
   /* Motion. Only used inside "prefers-reduced-motion: no-preference". */
   --duration-state-change: 150ms;

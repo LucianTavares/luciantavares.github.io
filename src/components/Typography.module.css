@@ -1,0 +1,114 @@
+/* Headings: size classes win over the defaults of each level in base.css. */
+
+.display,
+.headline-lg,
+.headline-md {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.title-lg,
+.title-md {
+  font-family: var(--font-body);
+}
+
+.heading {
+  color: var(--color-on-surface);
+}
+
+.heading em {
+  color: var(--color-accent-text);
+  font-style: italic;
+}
+
+.display {
+  font-size: var(--type-display-lg-size);
+  font-weight: var(--type-display-lg-weight);
+  letter-spacing: var(--type-display-lg-tracking);
+  line-height: var(--type-display-lg-line);
+}
+
+.headline-lg {
+  font-size: var(--type-headline-lg-size);
+  font-weight: var(--type-headline-lg-weight);
+  letter-spacing: var(--type-headline-lg-tracking);
+  line-height: var(--type-headline-lg-line);
+}
+
+.headline-md {
+  font-size: var(--type-headline-md-size);
+  font-weight: var(--type-headline-md-weight);
+  letter-spacing: var(--type-headline-md-tracking);
+  line-height: var(--type-headline-md-line);
+}
+
+.title-lg {
+  font-size: var(--type-title-lg-size);
+  font-weight: var(--type-title-lg-weight);
+  letter-spacing: var(--type-title-lg-tracking);
+  line-height: var(--type-title-lg-line);
+}
+
+.title-md {
+  font-size: var(--type-title-md-size);
+  font-weight: var(--type-title-md-weight);
+  letter-spacing: var(--type-title-md-tracking);
+  line-height: var(--type-title-md-line);
+}
+
+/* Readable measure for running text. */
+.text {
+  max-width: 65ch;
+}
+
+.body-lg {
+  font-size: var(--type-body-lg-size);
+  font-weight: var(--type-body-lg-weight);
+  letter-spacing: var(--type-body-lg-tracking);
+  line-height: var(--type-body-lg-line);
+}
+
+.body-md {
+  font-size: var(--type-body-md-size);
+  font-weight: var(--type-body-md-weight);
+  letter-spacing: var(--type-body-md-tracking);
+  line-height: var(--type-body-md-line);
+}
+
+.default {
+  color: var(--color-on-surface);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-md-size);
+  font-weight: var(--type-label-md-weight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--type-label-md-tracking);
+  line-height: var(--type-label-md-line);
+  text-transform: uppercase;
+}
+
+.muted {
+  color: var(--color-on-surface-variant);
+}
+
+.primary {
+  color: var(--color-primary);
+}
+
+.accent {
+  color: var(--color-accent-text);
+}
+
+.com-deus {
+  color: var(--color-app-com-deus-text);
+}
+
+.movimentos-de-amor {
+  color: var(--color-app-movimentos-de-amor-text);
+}
+
+.glicemia-facil {
+  color: var(--color-app-glicemia-facil-text);
+}

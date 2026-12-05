@@ -38,6 +38,13 @@ describe('checkDist', () => {
     expect(await checkDist(dist)).toEqual([]);
   });
 
+  it('accepts the licence text published from public/', async () => {
+    const file = 'licenses/apache-2.0.txt';
+    await writeFileIn(dist, file, await readFile(join('public', file), 'utf8'));
+
+    expect(await checkDist(dist)).toEqual([]);
+  });
+
   it('accepts anchors, outside links, legal pages and local stylesheets with their files', async () => {
     await addToBody(
       '<a href="#sobre">a</a><a href="/#contato">b</a><a href="/apps/com-deus/">c</a>' +

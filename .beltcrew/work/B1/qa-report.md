@@ -242,3 +242,73 @@ O valor "cerca de 3,0:1" em `surface-variant` é na verdade 2,96: fica abaixo ta
 ### Falhas
 
 Nenhuma.
+
+## T5: Componentes e ícones, e registro de S3 e S7 (2026-12-04)
+
+**Veredito: T5 aprovada, sem falhas.** S9 coberto, **simulado** (jsdom). S11 estendido aos componentes (automatizado). S10 e S36 pendentes. S3 coberto (**real**) e S7 coberto no que cabe ao B1 (**real**), ambos para o commit `0a748c0`, que **não contém a T5**. Substitui as linhas pendentes de S3 e S7 na seção anterior.
+
+**Ambiente:** Linux 7.0.0-44-generic, Node v24.20.0, branch `feat/b1-base`, `HEAD` em `0a748c0`, T5 sem commit.
+
+### `npm run validate` executado pelo QA: saída real (sem os códigos de cor)
+
+```
+> typecheck
+> tsc --noEmit
+
+> lint
+> biome ci .
+Checked 63 files in 11ms. No fixes applied.
+
+> test
+> vitest run
+ RUN  v5.1.2
+ Test Files  12 passed (12)
+      Tests  442 passed (442)
+   Duration  3.61s
+EXIT 0
+```
+
+Antes e depois iguais: hash de `git status --porcelain --untracked-files=all` (`836e9d49…`) e do conteúdo de todos os arquivos fora `node_modules/` e `.git/` (`fdcf4948…`). `git diff --check` sem erro.
+
+### Cenários
+
+| ID | Situação | Meio | Evidência |
+| --- | --- | --- | --- |
+| S9 | ✅ coberto, **simulado** | automatizado (`src/components/components.test.tsx`, jsdom) | link com endereço e botão sem ele (primário e secundário); botão com `type="button"` acionado por Enter; atributos de link repassados; botão só de ícone nomeado pelo rótulo, com `aria-expanded` e clique; selo neutro e destaque; ponto e 12 ícones com `aria-hidden`; cartão estático, com ações (3 apps) e clicável como um único link; níveis de título 1 a 3 separados do tamanho; `em` no título; parágrafo e rótulo |
+| S11 (extensão) | ✅ coberto (automatizado) | `src/styles/styles.test.ts` (varre todos os `.css` e `.ts`/`.tsx` de `src/`) e `components.styles.test.ts` | os `.module.css` entram na auditoria de cor e escala literal, movimento e recurso externo; classes de cada variação declaradas; ponteiro não troca a cor do texto em botão e cartão-link e há outro sinal. Os dois tokens novos são de tamanho e deslocamento, sem cor |
+| S10 | ⏳ pendente | manual (T9) | nenhum componente foi visto em navegador. Os componentes ainda não são importados por páginas (busca do QA fora de `src/components/` sem resultado) |
+| S36 | ⏳ pendente | manual (T9) | ver a observação de contraste abaixo |
+
+### Demais itens de "O que verificar" da T5 (somente leitura)
+
+- Nenhum texto fixo nos componentes: lidos os 6 `.tsx`/`.ts`; texto e nomes vêm de `children` e `label`.
+- Ícones: `sha` dos 12 SVG consultados pelo QA na API do GitHub no commit `10ecc147…`, iguais aos fixados no teste, que remonta cada SVG a partir de `icon-paths.ts`. Os 10 nomes encontrados nos `code.html` do mockup estão no conjunto; `close` e `dark_mode` são os adicionais.
+- Licença: `public/licenses/apache-2.0.txt` com 11357 bytes e blob `7a4a3ea2…`, igual ao `sha` e tamanho do `LICENSE` consultado na API no mesmo commit. `THIRD-PARTY-NOTICES.md` registra origem e licença.
+- Sem fonte de ícones, base64 ou importação de `design/` em `src/components/` (teste). `package.json` sem alteração.
+
+### Limites e observações (não reprovam)
+
+- S9: nem toda variação é renderizada em teste. Dos tamanhos de título, só `display` e `title-md`; dos tons de rótulo, `primary` e o padrão; cartão estático com `app` e sem ações não é renderizado. Para essas, a prova é o tipo estático e a presença da classe no CSS. O uso nas páginas começa na T6.
+- S9: `IconButton` exige `label` pelo tipo, mas nada impede uma cadeia vazia. Conferir os rótulos reais na T7 e na T8.
+- Contraste no tema claro, calculado pelo QA a partir de `tokens.css` (não são pares declarados no teste): a borda de ponteiro `--color-accent` sobre `surface-container-low` dá **2,85:1** (cartão-link, botão secundário e botão de ícone; 5,42:1 no escuro). As bordas de ponteiro por app dão 1,54 a 1,90:1 no claro, em cartão estático, que não é acionável. Conferir no S36 se o sinal de ponteiro é perceptível.
+- `dist/` é anterior à T5: `dist/licenses/` não existe. A cópia da licença para o artefato e a preservação do comentário `@license` no JS estão **pendentes** (build na T6 ou T7). O teste novo do `check-dist` prova só que o arquivo é aceito (**simulado**, pasta temporária); sua ausência não reprovaria o artefato.
+
+### S3 e S7: evidência real (consultas somente de leitura do QA, `gh` e `git ls-remote`)
+
+| ID | Situação | Meio | Evidência |
+| --- | --- | --- | --- |
+| S3 | ✅ coberto para `0a748c0` | **real** (GitHub Actions) | execução `47465404633`, fluxo `CI` (`.github/workflows/ci.yml`), `run_number` 1, evento `pull_request`, branch `feat/b1-base`, `head_sha` `0a748c0`, `success`. PR #2 aberto, `feat/b1-base` para `redesign`, sem merge, verificação "Validate and build" `SUCCESS`. Log lido pelo QA: Node v24.22.3; `npm ci` com "found 0 vulnerabilities"; `validate` com 48 arquivos no lint, 10 arquivos e 351 testes; `build` com "Pre-rendered 5 pages" e "Artifact \"dist\" passed every check." |
+| S7 | ✅ coberto no que cabe ao B1; deploy em si ⏳ pendente (M1) | **real** (consultas) e revisão dos YAML na seção anterior como apoio | 5 execuções no repositório: 1 `CI` e 4 `pages build and deployment` em `main`; nenhuma de deploy do `deploy.yml`; fluxos registrados: só `CI` e `pages-build-deployment`. Implantação `github-pages` mais recente: `bc65ab0`, `main`, anterior à execução do CI. `origin/main` em `bc65ab0` (`ls-remote`); `origin/redesign` existe em `bc65ab0`. Pages: `build_type: legacy`, origem `main` `/` |
+
+O S3 também mostra instalação, validação e build em cópia limpa nesse commit (apoia o S1). O CI precisa rodar de novo quando a T5 for enviada. Configuração do `deploy.yml` (só `main`, só `dist/`, permissões) continua provada apenas por leitura até o M1.
+
+### Pendências
+
+- S10 e S36: navegador, na T9.
+- `dist/licenses/apache-2.0.txt` e comentário `@license`: próximo build.
+- CI sobre a T5: depois de commit e push do usuário.
+- S8: aceite do usuário.
+
+### Falhas
+
+Nenhuma.

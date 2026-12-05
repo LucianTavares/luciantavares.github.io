@@ -136,7 +136,7 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - [x] notas de release, volta atrás e saúde (o próprio guia)
 - [x] revisada pelo Tech Lead
 
-**Situação:** concluída; aprovada na revisão em 2026-12-04 (S3 e S7 pendentes até o push)
+**Situação:** concluída; aprovada na revisão em 2026-12-04 (S3 e S7 cobertos depois do push; ver o fim da revisão)
 **Evidência:** (Developer, 2026-12-04, branch `feat/b1-base`, nada commitado; nenhum build, instalação ou comando de git executado)
 - Arquivos: `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `docs/publicacao-e-rollback.md`, `AGENTS.md` (um apontamento na seção 10 e outro na 13).
 - Validação: `npm run validate` com saída 0, na cópia de trabalho que já continha arquivos parciais da T4 (`src/styles/`): `tsc --noEmit` sem erros; `biome ci .` "Checked 45 files in 24ms. No fixes applied."; `vitest run` "Test Files 8 passed (8), Tests 99 passed (99)". Não há teste novo: a tarefa não muda código executado localmente. A sintaxe dos YAML foi conferida só por leitura (não validada por ferramenta).
@@ -148,6 +148,11 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 **Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` na cópia de trabalho com T3 e T4: saída 0 (48 arquivos no lint, 10 arquivos e 351 testes). YAML revisados só por leitura contra o ADR 002, sem divergência; `persist-credentials: false` aceito. O diff do `AGENTS.md` na T3 são só os dois apontamentos (seções 10 e 13). Ordem do M1 e `docs/`: `main` exclui `docs/` pelo `_config.yml`; o `deploy.yml` de passagem copia só `index.html` e `app-ads.txt`, o merge do M1 (que remove o `_config.yml`) só vem depois de a origem ser Actions, que envia só `dist/`, e o `git revert -m 1` restaura o `_config.yml` antes de qualquer volta à origem por branch. Coberto. Tags `v7`/`v7.0.1`, `v7`/`v7.2.0`, `v5`/`v5.0.0` e `v5`/`v5.0.1` das quatro ações conferidas por `git ls-remote` (só leitura); `origin` sem `redesign`, `origin/main` em `bc65ab0`.
 - S3 e S7: **pendentes** (sem push). S8: aceite do usuário pendente. Runner mínimo do `checkout@v7` segue não verificado (relevante só para runner próprio; os fluxos usam `ubuntu-latest`).
 - Melhorias não bloqueantes no guia (aplicar na T9 ou antes do M1): no passo 5, e após correção urgente em `main`, dizer como resolver os outros conflitos prováveis, a favor de `redesign` (`index.html`, que na branch é o modelo do Vite, com o texto corrigido levado ao conteúdo; `_config.yml`, que continua removido); avisar na S3 que o PR é para `redesign`, não para a branch padrão.
+- Depois do push (commit `0a748c0`, PR #2 para `redesign`), conferido pelo Tech Lead só por leitura (`gh`, `git ls-remote`) em 2026-12-04; substitui os "pendentes" acima:
+  - S3 **coberto** (**real**, GitHub Actions): "CI #1" (execução 47465404633) com sucesso; Node v24.22.3; `npm ci` (0 vulnerabilidades), `npm run validate` (10 arquivos, 351 testes) e `npm run build` (5 páginas, "Artifact \"dist\" passed every check."). Prova também o S1 em cópia limpa nesse commit; a repetição final fica na T9.
+  - S7 **coberto** no que cabe ao B1 (**real**): nenhuma execução de deploy (`deploy.yml` nem consta como fluxo no repositório remoto); `origin/main` em `bc65ab0`; Pages ainda `legacy`, `main` `/`; YAML revisados como apoio. O deploy em si só é provado no M1.
+  - O PR #2 não contém a T5. Registro do S3 e do S7 no `qa-report.md` é do QA.
+- Antes do M1, avisar no guia: não criar repositório com Pages chamado `licenses`, que disputaria o endereço `/licenses/` do site (hoje não existe nenhum).
 **Devolvida porque:**
 
 ---
@@ -209,13 +214,28 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - **Durante:** o mockup usa fonte de ícones, não SVG, e a tabela C não prevê download. Se o Developer não conseguir obter os SVGs oficiais apenas com leitura, devolve a tarefa pedindo o comando; não desenha de memória um ícone apresentado como oficial.
 
 **Definition of Done:**
-- [ ] testes direcionados passando
-- [ ] cenários acima com evidência (**simulada**)
-- [ ] notas de release e volta atrás, quando relevantes
-- [ ] revisada pelo Tech Lead
+- [x] testes direcionados passando
+- [x] cenários acima com evidência (**simulada**)
+- [x] notas de release e volta atrás, quando relevantes
+- [x] revisada pelo Tech Lead
 
-**Situação:** a fazer
-**Evidência:**
+**Situação:** concluída; aprovada na revisão em 2026-12-04
+**Evidência:** (Developer, 2026-12-04, branch `feat/b1-base`, nada commitado; nenhum build, instalação ou alteração de git)
+- Arquivos: `src/components/` (`Badge`, `Button` com `IconButton`, `Card`, `Typography` com `Heading`, `Text` e `Label`, `Icon`, os `.module.css`, `icon-paths.ts`, `classes.ts`, `components.test.tsx`, `components.styles.test.ts`), `THIRD-PARTY-NOTICES.md`, dois tokens em `src/styles/tokens.css` (`--size-control`, `--offset-hover-lift`). Sem dependência nova e sem texto fixo.
+- Validação: `npm run validate` com saída 0: `tsc --noEmit` sem erros; `biome ci .` "Checked 63 files in 31ms. No fixes applied."; `vitest run` "Test Files 12 passed (12), Tests 440 passed (440)". Hash de `git status --porcelain --untracked-files=all` igual antes e depois (`2b19c7c6…`).
+- S9 coberto, **simulado** (jsdom): papéis, nomes acessíveis, link com endereço e botão sem ele, botão só de ícone nomeado pelo rótulo, ícones e ponto com `aria-hidden`, cartões estático, com ações e clicável, níveis de título. Variações demonstradas só em teste; o uso nas páginas começa na T6.
+- S11 estendido (automatizado): os `.module.css` entram na auditoria de literais, movimento e recurso externo; teste próprio confere as classes de cada variação e que o ponteiro não troca a cor do texto de botão ou cartão-link (o `a:hover` global apagaria o rótulo do botão primário) e dá outro sinal (sublinhado ou borda). S10 e S36: pendentes (T9).
+- Ícones: 12 Material Symbols Outlined (peso 400, sem preenchimento): os 10 do mockup, `close` (T7) e `dark_mode` (T8; o script do mockup o usa). Obtidos só por leitura (WebFetch) de `google/material-design-icons`, commit `10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7`. Os 12 conferem byte a byte: o identificador de blob git do SVG remontado é igual ao `sha` informado pela API do GitHub, e o teste fixa esses valores. A CDN `fonts.gstatic.com` serve `info` e `light_mode` com traçado escrito de outra forma; vale o do repositório.
+- Acréscimo ao mockup, para revisão: o botão primário sublinha o rótulo sob o ponteiro (sinal que vale com "reduzir movimento"); a subida de 2px só sem essa preferência.
+- Decisões do usuário (2026-12-04, em `decisions.md`): sublinhado do botão primário aprovado; texto completo da Apache 2.0 no projeto e no site.
+- Licença: `public/licenses/apache-2.0.txt`, apontada por `THIRD-PARTY-NOTICES.md` e pelo comentário de `icon-paths.ts`. Cópia exata do `LICENSE` do repositório de origem no commit fixado: `git hash-object` = `sha` da API do GitHub (`7a4a3ea2…`, 11357 bytes); o texto foi transcrito da cópia local `/usr/share/common-licenses/Apache-2.0`, que sem a quebra de linha final tem esse mesmo blob. Testes novos: blob fixado, apontamentos, e `check-dist` aceita o artefato com o arquivo (**simulado**, pasta temporária).
+- Validação após o acréscimo: `npm run validate` com saída 0: "Checked 63 files in 9ms. No fixes applied."; "Test Files 12 passed (12), Tests 442 passed (442)"; hash do `git status` igual antes e depois (`8d3938d7…`).
+- Pendente (próximo build): cópia de `public/licenses/` para `dist/` com `check-dist` verde, e preservação do comentário `@license` no JS gerado (só após a T6 importar os componentes).
+- Para T6 e B2: `Label` no tom `accent` e o `em` de `Heading` usam `--color-accent-text`; sobre `surface-container-highest`, `bright` ou `variant` é preciso `-on-highest` (nenhum componente pinta essas superfícies).
+- Release: nada muda para visitantes (os componentes ainda não são importados pelas páginas). Volta atrás: descartar `src/components/`, o aviso e os dois tokens (apagar pede aprovação). Saúde: `validate` verde.
+**Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` repetido com saída 0 (63 arquivos no lint, 12 arquivos e 442 testes); `git status` com o mesmo hash antes e depois. Conferido por leitura na API do GitHub, no commit fixado: os 12 `sha` dos SVG e o do `LICENSE` (`7a4a3ea2…`, 11357 bytes) iguais aos fixados no teste; o repositório de origem não tem arquivo `NOTICE` na raiz; os 10 ícones do mockup conferidos no HTML. A classe `default` de `Typography` funciona no mapeamento de CSS Modules do Vite instalado (lido no código; build real na T6). S9 coberto (**simulado**); S11 estendido (automatizado); S10 e S36 pendentes (T9). Acréscimos aceitos: sublinhado do botão principal (decisão do usuário), tokens `--size-control` e `--offset-hover-lift`.
+- Pendente, a conferir no build (ver T6): `dist/licenses/apache-2.0.txt` e comentário `@license`. O teste novo do `check-dist` prova só que o arquivo é aceito; o `check-dist` não o exige.
+- Fora do escopo da T5, para decisão do usuário: o site publica as fontes (OFL-1.1) sem o texto dessa licença no artefato; o aviso só cita os pacotes.
 **Devolvida porque:**
 
 ---
@@ -232,7 +252,8 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - links de e-mail, LinkedIn e GitHub exatamente como no AC16, conferidos na fonte e em todo link renderizado, sem passar só por ausência; nenhum caminho legal ocupado;
 - ano do footer corrigido no navegador com relógio controlado, sem erro de hidratação;
 - header com lugar para o futuro seletor, sem exibi-lo; uma coluna até 760px; âncora não esconde o título sob o header fixo;
-- `/#sobre`, `/#trajetoria` e `/#contato` presentes.
+- `/#sobre`, `/#trajetoria` e `/#contato` presentes;
+- herdado da T5: no C9, `dist/licenses/apache-2.0.txt` idêntico ao de `public/` (comparação só por leitura); se as páginas importarem ícones, o comentário `@license` permanece no JS gerado (se não importarem, passa para a T7; se sumir, corrigir dentro do escopo). Usar os componentes da T5, com texto só do conteúdo.
 
 **Comandos:**
 - **Antes:** nenhum.

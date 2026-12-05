@@ -7,5 +7,9 @@
 - Na primeira visita o tema é sempre escuro; o visitante pode trocar e a escolha fica salva.
 - O mockup está em `design/apps/stitch_lucian_tavares_portfolio_redesign/`. Ícones e prints reais ainda não foram adicionados.
 - Perguntas 4 a 7 e 9 a 13 da story ficam para antes do B2 e do B3.
+- Decisão do usuário (2026-12-04): publicar também o texto da licença OFL-1.1 das fontes (Playfair, Poppins, Red Hat Mono) em `public/licenses/`.
+- Decisão do usuário (2026-12-04, T5): manter o sublinhado do botão principal sob o ponteiro (ajuste visual além do ADR 004, aprovado).
+- Decisão do usuário (2026-12-04, T5): incluir o texto completo da licença Apache 2.0 (ícones Material Symbols) no projeto e no site publicado.
+- Registro de 2026-12-04: a pedido do usuário, commit `0a748c0` (T1 a T4), push de `redesign` e `feat/b1-base` e PR #2 para `redesign`. Evidência de S3 e S7, a registrar pelo QA: execução "CI #1" do PR concluída com sucesso (`npm ci`, `validate`, `build`; Node v24.22.3; 10 arquivos de teste); nenhuma execução de deploy; `origin/main` em `bc65ab0`; Pages ainda `legacy`, `main` `/`. `.claude/agent-memory/` ficou fora do commit.
 - Confirmação do usuário (2026-12-04): os textos novos das rotas de app, da página "não encontrado" e o título visível da Home estão aprovados; os prints em `design/apps/glicemia-facil/` não têm dados reais. A leitura de todas as rotas no `preview` (S39) continua no roteiro do fim do bloco.
 - Registro de 2026-12-04: ícones dos 3 apps e 5 capturas do Glicemia Fácil em baixa resolução (cerca de 267 x 823 px) foram adicionados em `design/apps/` (substitui a frase acima de que ainda não havia ícones e prints; não muda o B1).
