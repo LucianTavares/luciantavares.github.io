@@ -15,8 +15,8 @@ Before writing code, read the documentation for the exact versions of the main l
 
 ## 2. Command approval
 
-- **No approval needed:** commands without side effects. Reading and inspection (`cat`, `sed -n`, `head`, `tail`, `grep`, `ls`, `wc`, `git status`, `git diff`, `git log`, `git show`). Local validation commands (test, type check, lint, validate): none yet. Report results faithfully.
-- **Everything else needs approval:** installs, builds, project scripts, emulators and devices, local servers, cleanup, file deletion, process control, and file edits made by script (`sed -i`, `perl -i`, Python one-liners). Use your file-editing tools instead of scripts.
+- **No approval needed:** commands without side effects. Reading and inspection (`cat`, `sed -n`, `head`, `tail`, `grep`, `ls`, `wc`, `git status`, `git diff`, `git log`, `git show`). Local validation commands: `npm run test`, `npm run typecheck`, `npm run lint` and `npm run validate` (type check, lint and tests; it does not build). Report results faithfully.
+- **Everything else needs approval:** installs, builds (`npm run build`), local servers (`npm run dev`, `npm run preview`), Lighthouse, other project scripts, emulators and devices, cleanup, file deletion, process control, and file edits made by script (`sed -i`, `perl -i`, Python one-liners). Use your file-editing tools instead of scripts.
 - To ask: show the exact command, its goal and its possible effects, ask with your question tool if you have one, and wait for the answer.
 - Approval covers only that command. Running it again, changing it, or trying an alternative after a failure needs a new OK. Approving a task, block or decision does not approve its commands.
 
@@ -26,7 +26,7 @@ Before writing code, read the documentation for the exact versions of the main l
 
 - The user commits and pushes; the assistant does it only when asked.
 - When the user asks for "commit and push", also open the pull request with its description in Portuguese (Brazil). Merging is always the user's call.
-- There is no validate command or pre-push hook yet; once one exists, run it before pushing. Never filter push output so much that `error` or `rejected` is hidden.
+- Run `npm run validate` before pushing. Never filter push output so much that `error` or `rejected` is hidden.
 - Never report a commit, push, merge or green CI without evidence.
 
 **Why:** a push once failed in the hook because of a test in another part of the repository, and filtered output hid the error.
@@ -114,6 +114,8 @@ Before promoting a build to production, run this in the test environment and rec
 
 The release artifact is the static files published by GitHub Pages from `main`.
 
+How to publish and roll back: [publishing and rollback guide](docs/publicacao-e-rollback.md).
+
 For every production build, list **what changes for users** since the last released version (`git log <last-release>..HEAD`): what people see, what changes under the hood, and what is left out.
 
 ## 11. Manual tests and guided walkthroughs
@@ -135,6 +137,7 @@ For every production build, list **what changes for users** since the last relea
 ## 13. Operating what we ship
 
 - Every delivery that reaches users says how to roll it back and how to know it is healthy (logs, metrics, alerts in `<to be defined>`).
+- Rollback steps and health signals of the site: [publishing and rollback guide](docs/publicacao-e-rollback.md).
 - Prefer feature flags for risky or partial features. Remove dead flags in a later block.
 - Incidents get a short write-up with `.beltcrew/templates/incident.md`: impact, timeline, cause, fix, and the rule or test that prevents a repeat.
 

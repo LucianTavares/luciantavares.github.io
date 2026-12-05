@@ -1,0 +1,199 @@
+/*
+ * Single source of colours, typography, spacing, radii and motion (ADR 004).
+ * Reference: the "LT / engenharia" design system. Colour differences from the mockup are only
+ * the contrast adjustments listed in the ADR. Components never use literal values of their own.
+ * Dark is the default theme; every colour token is declared in both themes.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --color-primary: #ffb694;
+  --color-on-primary: #561f00;
+  --color-primary-container: #d97745;
+  --color-on-primary-container: #4d1b00;
+  --color-secondary: #f5b99e;
+  --color-on-secondary: #4b2714;
+  --color-secondary-container: #663c28;
+  --color-on-secondary-container: #e2a88e;
+  --color-tertiary: #5fd7e5;
+  --color-on-tertiary: #00363b;
+  --color-tertiary-container: #00a1ae;
+  --color-on-tertiary-container: #003035;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+  --color-background: #1a120e;
+  --color-on-background: #f1dfd8;
+  --color-surface: #1a120e;
+  --color-surface-dim: #1a120e;
+  --color-surface-bright: #423732;
+  --color-surface-container-lowest: #140c09;
+  --color-surface-container-low: #231a16;
+  --color-surface-container: #271e1a;
+  --color-surface-container-high: #322824;
+  --color-surface-container-highest: #3d332e;
+  --color-on-surface: #f1dfd8;
+  --color-surface-variant: #55433b;
+  --color-on-surface-variant: #dbc1b6;
+  --color-outline: #a38c82;
+  --color-outline-variant: #55433b;
+  --color-inverse-surface: #f1dfd8;
+  --color-inverse-on-surface: #382e2a;
+  --color-inverse-primary: #994618;
+
+  /* Decoration only (dots, borders). Text uses the "-text" tokens. */
+  --color-accent: #d97745;
+  --color-app-com-deus: #e6b87d;
+  --color-app-movimentos-de-amor: #e8a0a6;
+  --color-app-glicemia-facil: #5fd7e5;
+
+  /* Accent text: from "surface-container-lowest" up to "surface-container-high". */
+  --color-accent-text: #d97745;
+  /* Accent text on the lighter surfaces: "surface-container-highest", "bright" and "variant". */
+  --color-accent-text-on-highest: #ffb694;
+  --color-app-com-deus-text: #e6b87d;
+  --color-app-movimentos-de-amor-text: #e8a0a6;
+  --color-app-glicemia-facil-text: #5fd7e5;
+
+  /* Font stacks: the fallbacks keep the text readable without the web fonts. */
+  --font-display: "Playfair Variable", Georgia, serif;
+  --font-body: "Poppins", system-ui, sans-serif;
+  --font-mono: "Red Hat Mono Variable", ui-monospace, monospace;
+
+  /* Type scale. Sizes are in rem so that the browser font size preference applies. */
+  --type-display-lg-size: 3.5rem;
+  --type-display-lg-line: 4rem;
+  --type-display-lg-weight: 500;
+  --type-display-lg-tracking: -0.75px;
+  --type-headline-lg-size: 2.25rem;
+  --type-headline-lg-line: 2.75rem;
+  --type-headline-lg-weight: 500;
+  --type-headline-lg-tracking: -0.25px;
+  --type-headline-md-size: 1.75rem;
+  --type-headline-md-line: 2.125rem;
+  --type-headline-md-weight: 500;
+  --type-headline-md-tracking: 0px;
+  --type-title-lg-size: 1.25rem;
+  --type-title-lg-line: 1.75rem;
+  --type-title-lg-weight: 600;
+  --type-title-lg-tracking: 0px;
+  --type-title-md-size: 1rem;
+  --type-title-md-line: 1.5rem;
+  --type-title-md-weight: 600;
+  --type-title-md-tracking: 0px;
+  --type-body-lg-size: 1.0625rem;
+  --type-body-lg-line: 1.75rem;
+  --type-body-lg-weight: 400;
+  --type-body-lg-tracking: 0px;
+  --type-body-md-size: 0.9375rem;
+  --type-body-md-line: 1.5rem;
+  --type-body-md-weight: 400;
+  --type-body-md-tracking: 0px;
+  --type-label-lg-size: 0.875rem;
+  --type-label-lg-line: 1.25rem;
+  --type-label-lg-weight: 500;
+  --type-label-lg-tracking: 0.1px;
+  --type-label-md-size: 0.75rem;
+  --type-label-md-line: 1rem;
+  --type-label-md-weight: 500;
+  --type-label-md-tracking: 0.6px;
+  --type-mono-stat-size: 2.5rem;
+  --type-mono-stat-line: 2.75rem;
+  --type-mono-stat-weight: 600;
+  --type-mono-stat-tracking: -0.5px;
+
+  /* Spacing and layout. */
+  --space-gutter-xs: 4px;
+  --space-gutter-sm: 8px;
+  --space-gutter-md: 16px;
+  --space-gutter-lg: 24px;
+  --space-gutter-xl: 32px;
+  --space-section: 80px;
+  --space-page-margin: 24px;
+  --size-container-max: 1120px;
+
+  /* Shapes. */
+  --radius-sm: 4px;
+  --radius-default: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Motion. Only used inside "prefers-reduced-motion: no-preference". */
+  --duration-state-change: 150ms;
+  --ease-state-change: ease-out;
+  --duration-surface-enter: 280ms;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-primary: #994618;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d97745;
+  --color-on-primary-container: #4d1b00;
+  --color-secondary: #81533e;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #fec1a6;
+  --color-on-secondary-container: #794d38;
+  --color-tertiary: #006972;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #00a1ae;
+  --color-on-tertiary-container: #003035;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-background: #fff8f6;
+  --color-on-background: #231a16;
+  --color-surface: #fff8f6;
+  --color-surface-dim: #e8d6d0;
+  --color-surface-bright: #fff8f6;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #fff1eb;
+  --color-surface-container: #fceae3;
+  --color-surface-container-high: #f7e5de;
+  --color-surface-container-highest: #f1dfd8;
+  --color-on-surface: #231a16;
+  --color-surface-variant: #f9ddd1;
+  --color-on-surface-variant: #55433b;
+  --color-outline: #887269;
+  --color-outline-variant: #dbc1b6;
+  --color-inverse-surface: #382e2a;
+  --color-inverse-on-surface: #ffede6;
+  --color-inverse-primary: #ffb694;
+
+  --color-accent: #d97745;
+  --color-app-com-deus: #e6b87d;
+  --color-app-movimentos-de-amor: #e8a0a6;
+  --color-app-glicemia-facil: #5fd7e5;
+
+  /* Contrast adjustments of the light theme (ADR 004). */
+  --color-accent-text: #994618;
+  --color-accent-text-on-highest: #994618;
+  --color-app-com-deus-text: #7d5316;
+  --color-app-movimentos-de-amor-text: #8f3f4b;
+  --color-app-glicemia-facil-text: #006972;
+}
+
+/* The only breakpoint (ADR 004): mobile type sizes and spacing. */
+@media (width <= 760px) {
+  :root {
+    --type-display-lg-size: 2rem;
+    --type-display-lg-line: 2.375rem;
+    --type-display-lg-tracking: -0.5px;
+    --type-headline-lg-size: 1.75rem;
+    --type-headline-lg-line: 2.125rem;
+    --type-mono-stat-size: 1.875rem;
+    --type-mono-stat-line: 2.125rem;
+    --space-section: 48px;
+    --space-page-margin: 20px;
+  }
+}

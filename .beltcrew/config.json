@@ -4,10 +4,10 @@
   "codeLanguage": "English",
   "profiles": ["generic"],
   "commands": {
-    "test": "none",
-    "typecheck": "none",
-    "lint": "none",
-    "validate": "none"
+    "test": "npm run test",
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "validate": "npm run validate"
   },
   "planFile": "PLAN.md",
   "historyFile": "docs/history.md",

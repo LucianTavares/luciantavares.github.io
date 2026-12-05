@@ -1,0 +1,333 @@
+# B1 — Tarefas
+
+Bloco aprovado pelo usuário em 2026-12-04, como escrito em `block.md`. Referências: `story.md` (AC1 a AC30), `decisions.md`, ADRs 001 a 004. Os cenários (S1 a S40), seus meios de prova e os comandos (C1 a C12) estão em `block.md`.
+
+## Regras para todas as tarefas
+
+- **Comandos C1 a C12:** o Developer não fala com o usuário e **não os executa por conta própria**. O Conductor pede a aprovação de cada execução, no momento, e entrega o resultado ao Developer. Repetir, alterar ou trocar um comando pede novo OK.
+- **Comando não previsto na tarefa** (inclusive apagar arquivo, baixar algo ou usar `biome --write`): o Developer não executa; devolve a tarefa com o comando exato, o objetivo e os efeitos.
+- **Validação sem aprovação:** `npm run test`, `npm run typecheck`, `npm run lint` e `npm run validate`, depois que a T1 os registrar no `AGENTS.md`. Usar exatamente esses comandos. Nenhum teste roda build real nem grava em `dist/` ou `.ssr/`; testes usam apenas pastas temporárias.
+- **Git:** tudo é feito em `feat/b1-base`. Nada vai para `main`. Commit, push, PR e merge são do usuário (ou pedidos por ele).
+- **Evidência:** cada cenário é informado como coberto, pendente ou com falha, com o meio e a prova. Evidência em jsdom ou emulação é declarada **simulada**. Roteiros manuais ficam pendentes até a T9, salvo indicação.
+- Código e comentários em inglês; textos do site em PT-BR, só no conteúdo por idioma. Sem dado fictício do mockup, afirmação não confirmada, `href="#"` ou vazio.
+- Testes de tarefas anteriores continuam passando. Pontos de parada do `block.md` valem em todas as tarefas.
+
+## Ordem e paralelismo
+
+| Tarefa | Entrega | Depende de | Pode rodar em paralelo com | Comandos antes | Comandos durante | Comandos depois |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 Fundação e validação | B1.1 | aprovação do bloco | nenhuma | C1, C2, C5, C6, C7 | nenhum | nenhum |
+| T2 Rotas, pré-renderização e artefato | B1.1 | T1 | nenhuma | C3, C4 | nenhum | C9 |
+| T3 CI, publicação preparada e guia | B1.5 | T2 | T4 a T8 | nenhum | nenhum | nenhum (commit e push do usuário para S3) |
+| T4 Tokens, fontes e base visual | B1.2 | T2 | T3 | nenhum | nenhum | C9 e C11 (opcionais) |
+| T5 Componentes e ícones | B1.2 | T4 | T3 | nenhum | possível comando novo (ícones) | nenhum |
+| T6 Estrutura navegável | B1.3 | T5 | T3 | nenhum | C10 (opcional) | C9, C11 |
+| T7 Menu do celular | B1.3 | T6 | T3 | nenhum | C10 (opcional) | C9, C11 |
+| T8 Tema claro e escuro | B1.4 | T7 | T3 | nenhum | C10 (opcional) | C9, C11 |
+| T9 Prova final | B1.5 | T3, T8 | nenhuma | C7, C8, C9, C11 | C12 (ou DevTools pelo usuário) | encerrar o `preview` |
+
+Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesmos arquivos. As duas dividem a mesma cópia de trabalho: uma falha de validação vinda de arquivo da outra tarefa é informada, não corrigida. T4 a T8 são sequenciais (conteúdo, estilos e header em comum).
+
+---
+
+### Tarefa T1: Fundação do projeto e validação
+
+**Objetivo:** em `feat/b1-base`, existe um projeto Vite + React + TypeScript com as versões exatas dos ADRs, um componente mínimo testado, e `npm run validate` passa e está registrado no projeto.
+**Área:** `package.json`, `package-lock.json`, configurações de TypeScript, Vite, Vitest e Biome, `.gitignore`, `.nvmrc`, `src/` mínimo, `.beltcrew/config.json`, `AGENTS.md` (seções 2 e 3)  ·  **Depende de:** aprovação do bloco
+**Cenários cobertos:** S2; S31 (versões e auditoria iniciais; repetido na T9)
+**O que verificar:**
+- só as dependências dos ADRs 001 e 004, em versões exatas; `engines` e `.nvmrc` conforme o ADR 001; lockfile presente;
+- scripts `dev`, `build`, `preview`, `test`, `typecheck`, `lint` e `validate` com o papel definido no ADR 001 (`build` completo é provado na T2); `lint` não altera arquivos; Biome ignora `design/`, `.beltcrew/`, `dist/` e `.ssr/`;
+- `.gitignore` cobre dependências e saídas geradas, sem esconder `design/`, `docs/` ou `.beltcrew/`;
+- `config.json` e `AGENTS.md` atualizados exatamente como em "Atualização de configuração" do `block.md` (o apontamento do guia fica na T3);
+- `npm run validate` passa e `git status` mostra o mesmo antes e depois dele.
+
+**Comandos:**
+- **Antes (Conductor), nesta ordem:** C1, C2, C5, C6, C7. C5 cria o `package.json`, que o Developer completa. Falha de instalação ou vulnerabilidade alta ou crítica no C7 é ponto de parada.
+- **Durante:** nenhum C. `npm run validate` fica liberado assim que registrado.
+- **Depois:** nenhum.
+
+**Definition of Done:**
+- [x] testes direcionados passando
+- [x] cenários acima com evidência (versões, saída do `validate` e do `npm audit`)
+- [x] nota de volta atrás, quando relevante
+- [x] revisada pelo Tech Lead
+
+**Situação:** concluída; aprovada na revisão em 2026-12-04
+**Evidência:** (Developer, 2026-12-04, branch `feat/b1-base`, nada commitado; Node v24.20.0, npm 11.19.0)
+- S2 coberto (automatizado): `npm run validate` com saída 0: `tsc --noEmit` sem erros; `biome ci .` "Checked 16 files in 21ms. No fixes applied."; `vitest run` 1 arquivo e 2 testes passando. Hash de `git status --porcelain --untracked-files=all` igual antes e depois (`3b173059…`). A primeira execução falhou no lint (arquivos de gestão, `.claude/`, Markdown e o `index.html` atual); corrigido em `biome.json`.
+- S31 inicial: dependências diretas do `package.json` exatas e iguais às dos ADRs 001 e 004; versões instaladas conferidas em `node_modules`; as URLs `resolved` do lockfile são todas de `registry.npmjs.org`. `npm audit` (C7, executado pelo Conductor): 0 vulnerabilidades.
+- `.gitignore`: `git check-ignore` confirma `node_modules/`, `dist/` e `.ssr/` ignorados; `design/`, `docs/`, `.beltcrew/`, lockfile e `.nvmrc` não ignorados.
+- Pendente: `build` não executado e ainda falharia (`entry-server.tsx` e os scripts são da T2); `dev` e `preview` não executados.
+- Para a T2: `biome.json` exclui temporariamente `index.html` (o site atual tem erros de lint); remover a exclusão quando ele virar o modelo do Vite. `appType` do Vite também fica para a T2.
+- Além do ADR 001: Biome também ignora `.claude/` e não analisa Markdown.
+- Volta atrás: nada publicado; desfazer é descartar as mudanças da branch (apagar arquivos pede aprovação). Sem impacto para usuários.
+**Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` repetido com saída 0 (16 arquivos no lint, 2 testes); `git status` com o mesmo hash depois e sem `dist/` ou `.ssr/`. Dependências exatas e iguais em `package.json`, raiz do lockfile e `node_modules`; as entradas do lockfile têm `integrity`, e as URLs `resolved` são do registro do npm; só `fsevents` (opcional, macOS) declara script de instalação. `npm audit` não foi repetido (evidência do C7). As exclusões extras do Biome (`.claude/`, Markdown) são aceitas. A raiz do lockfile não registra `engines`: `npm install --package-lock-only` **não é necessário** (as dependências estão em sincronia; a prova do `npm ci` é o C8) e o próximo `npm install` aprovado atualiza o metadado.
+**Devolvida porque:**
+
+---
+
+### Tarefa T2: Rotas, pré-renderização e proteção do artefato
+
+**Objetivo:** o build gera as 5 saídas da tabela de rotas, com HTML legível, `<head>` por rota e `app-ads.txt` intacto, e falha quando o artefato viola uma proteção.
+**Área:** `biome.json`, `vite.config.ts`, `index.html` (o atual vira o modelo do Vite; o original permanece em `main`), `src/routes.ts`, entradas de cliente e servidor, conteúdo mínimo em `src/content/`, `scripts/prerender.ts`, `scripts/check-dist.ts`, `public/app-ads.txt`, `_config.yml` (removido)  ·  **Depende de:** T1
+**Cenários cobertos:** S1 (build local; a cópia limpa é provada por S3 e T9), S4, S5, S33, S35; parte de S28 (título, descrição, canônico, `noindex`, escape, `lang`) e de S30 (título, descrição e `/app-ads.txt`)
+**O que verificar:**
+- tabela de rotas, pré-renderização, `data-route` e hidratação conforme o ADR 001; a `404` hidrata sem divergência em endereço qualquer;
+- título, descrição e canônico vêm do conteúdo PT-BR (ADR 003); a Home mantém título e descrição de `main`; nada em `/en/` e nenhum endereço reservado;
+- um caso negativo por regra do `check-dist` listada em S5, mais um artefato válido; falha de pré-renderização ou de verificação termina com código de saída diferente de zero;
+- teste de `app-ads.txt` com o conteúdo esperado fixo (58 bytes, sem quebra de linha final); o `git diff` mostra o arquivo apenas movido;
+- build real: encadeamento completo, 5 arquivos gerados com o que referenciam, `.ssr/` fora de `dist/`;
+- herdado da T1: a exclusão temporária de `index.html` sai do `biome.json` (o modelo passa no `lint`) e o `appType` do Vite fica conforme o ADR 001.
+
+**Comandos:**
+- **Antes (Conductor):** C3 (os dois comandos), C4.
+- **Durante:** nenhum.
+- **Depois:** C9. A tarefa só vai para revisão concluída com a saída dele; se falhar, o Developer corrige e cada novo C9 pede OK.
+
+**Definition of Done:**
+- [x] testes direcionados passando
+- [x] cenários acima com evidência (S33 declarado **simulado**; S1 com saída do build e versões)
+- [x] nota de volta atrás e de saúde (nada publicado)
+- [x] revisada pelo Tech Lead
+
+**Situação:** concluída; aprovada na revisão em 2026-12-04
+**Evidência:** (Developer, 2026-12-04, branch `feat/b1-base`, nada commitado; Node v24.20.0, npm 11.19.0; C3 e C4 executados pelo Conductor)
+- Validação: `npm run validate` com saída 0: `tsc --noEmit` sem erros; `biome ci .` "Checked 39 files in 21ms. No fixes applied." (já com `index.html`, sem a exclusão temporária); `vitest run` "Test Files 8 passed (8), Tests 99 passed (99)". Hash de `git status --porcelain --untracked-files=all` igual antes e depois (`5941865a…`); sem `dist/` ou `.ssr/`.
+- S4 coberto (automatizado): `src/app-ads.test.ts` (58 bytes, sem quebra de linha) e regra do `check-dist`; `git diff -M origin/main` mostra `rename app-ads.txt => public/app-ads.txt (100%)`. No `dist/` real: pendente (C9).
+- S5 coberto (automatizado): `scripts/check-dist.test.ts`, artefato válido e casos negativos por regra, em pasta temporária.
+- S33 coberto, **simulado** (jsdom): `src/hydration.test.tsx` hidrata as 5 rotas e a `404` em outros endereços, sem erro recuperável; um caso com HTML alterado prova que a divergência é detectada. Com tema claro salvo: pendente (T8). No build real: S18.
+- S35 coberto (automatizado): `prerender.ts` e `check-dist.ts` saem com código 1 nos casos negativos; o script `build` encadeia os quatro passos com `&&` (revisão).
+- S28 parcial (título, descrição, canônico, `noindex`, escape, `lang`, nada em `/en/`) e S30 parcial (título, descrição, `/app-ads.txt`): cobertos (automatizado).
+- S1: **pendente**, depende do C9.
+- Além do ADR 001: (a) no `preview` com `appType: 'mpa'`, o Vite 8.4.1 responde endereço inexistente com 404 vazio (lido no código instalado), então `scripts/preview-not-found.ts` serve a `404.html`; testado com requisição simulada, prova real no S19; (b) `build.assetsInlineLimit: 0` para o build não gerar base64 (ADR 004); (c) `scripts/jsdom.d.ts`, porque `@types/jsdom` não é pacote aprovado.
+- Textos novos para conferência do usuário (S39): título "[nome do app] | Lucian Tavares" e descrição "Página do app [nome do app] no portfólio de Lucian Tavares." nas 3 rotas; "Página não encontrada", "A página procurada não foi encontrada.", "Voltar para a página inicial"; título da Home na tela "Lucian Tavares".
+- `App.test.tsx` da T1 foi reescrito para a nova interface do `App`, mantendo os comportamentos (título no `main`, marcação exibida como texto).
+- Volta atrás: nada publicado; o `index.html` original continua em `main` (nesta branch, `git restore index.html` recupera o anterior, com aprovação). Saúde: `validate` e C9 verdes, `origin/main` sem alteração.
+- S1 coberto no build local (**real**; C9 executado pelo Conductor com aprovação, HEAD `bc65ab0` mais mudanças não commitadas, Node v24.20.0): `npm run build` com saída 0; Vite 8.4.1, cliente (`assets/index-Bl5-8alS.js`, 221,65 kB, gzip 69,44 kB) e SSR (`.ssr/entry-server.js`); "Pre-rendered 5 pages: index.html, apps/com-deus/index.html, apps/movimentos-de-amor/index.html, apps/glicemia-facil/index.html, 404.html"; "Artifact \"dist\" passed every check."; `dist/app-ads.txt` idêntico ao de `origin/main` (`cmp`). Cópia limpa: pendente (S3 e C8 na T9).
+**Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` repetido com saída 0 (39 arquivos no lint, 8 arquivos e 99 testes); `git status` com o mesmo hash informado pelo Developer. `dist/` do C9 inspecionado só por leitura: 5 HTML com `<head>` próprio e conteúdo, um único JS de produção referenciado, nada além de `app-ads.txt` e `assets/`, `.ssr/` fora de `dist/` e ignorado pelo git; `cmp` do `app-ads.txt` repetido; `main` e `origin/main` em `bc65ab0`.
+- Complementos aceitos, dentro dos ADRs: (a) `scripts/preview-not-found.ts`, confirmado na leitura do código do Vite 8.4.1 (com `mpa`, o `preview` termina em 404 vazio; o plugin atua só no `preview`); (b) `build.assetsInlineLimit: 0`; (c) `scripts/jsdom.d.ts`.
+- **Desvio de processo (registrado):** o Developer executou `mkdir -p` sem aprovação (só criação de pastas; nenhuma pasta vazia restou em `src/`, `scripts/` ou `public/`; sem efeito no artefato). Contraria a seção 2 do `AGENTS.md` e as regras deste arquivo. Daqui em diante: criar arquivos com a ferramenta de escrita, que cria as pastas.
+- Pendente: S39 (usuário confirma os textos novos listados acima); S19 no `preview` real, incluindo o endereço sem barra final (pela leitura do código, o `preview` responde "não encontrado"; o GitHub Pages deve redirecionar, a conferir no M1); S18; S3; S33 com tema claro salvo (T8).
+- Observações, sem ação na T2: o JS é praticamente a base do React e fica para a medição do S29 (se o Lighthouse ficar abaixo de 90, é ponto de parada); não há favicon, o que pode gerar 404 no console durante S18 (avaliar na T6); a cópia de `app-ads.txt` em `.ssr/` é inofensiva.
+- Registro (2026-12-04): `design/apps/` agora tem ícones dos 3 apps (pasta `comdeus`, diferente do identificador `com-deus`) e 5 capturas do Glicemia Fácil em baixa resolução (cerca de 267 x 823 px). Não muda o B1. Para o B3: conferir se a resolução atende ao ADR 004, faltam capturas de Com Deus e Movimentos de Amor, e os arquivos vão para `src/assets/apps/<AppId>/` convertidos. As frases de "ícones e prints ainda não adicionados" em `story.md`, `decisions.md` e `block.md` estão desatualizadas.
+**Devolvida porque:**
+
+---
+
+### Tarefa T3: CI, publicação preparada e guia de publicação e volta
+
+**Objetivo:** existem `ci.yml`, `deploy.yml` (não acionado) e um guia em PT-BR que permite publicar no M1 e voltar atrás.
+**Área:** `.github/workflows/`, guia em `docs/`, `AGENTS.md` (seções 10 e 13)  ·  **Depende de:** T2
+**Cenários cobertos:** S7 (revisão dos YAML como apoio), S8 (documento pronto para leitura), S3 (pendente até haver push)
+**O que verificar:**
+- gatilhos, passos, versões das ações, permissões mínimas, ambiente, `concurrency` e envio somente de `dist/` conforme o ADR 002; deploy só em `refs/heads/main`; `include-hidden-files` não habilitado;
+- guia cobre a ordem do M1, o rollback e os sinais de saúde do ADR 002, deixa claro o que é do usuário ou pede aprovação e que o rollback **não foi exercitado**;
+- `AGENTS.md` aponta o guia, sem outras mudanças;
+- notas de release das ações lidas; o que não puder ser consultado é declarado como não verificado.
+
+**Comandos:**
+- **Antes e durante:** nenhum.
+- **Depois:** nenhum C. S3 depende de o usuário fazer commit, push e abrir PR para `redesign` (a branch precisa existir no remoto). O Conductor confere S7 com consultas somente de leitura (Actions, `origin/main`, configuração do Pages).
+
+**Definition of Done:**
+- [x] `npm run validate` passando
+- [x] cenários acima com evidência ou declarados pendentes
+- [x] notas de release, volta atrás e saúde (o próprio guia)
+- [x] revisada pelo Tech Lead
+
+**Situação:** concluída; aprovada na revisão em 2026-12-04 (S3 e S7 pendentes até o push)
+**Evidência:** (Developer, 2026-12-04, branch `feat/b1-base`, nada commitado; nenhum build, instalação ou comando de git executado)
+- Arquivos: `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `docs/publicacao-e-rollback.md`, `AGENTS.md` (um apontamento na seção 10 e outro na 13).
+- Validação: `npm run validate` com saída 0, na cópia de trabalho que já continha arquivos parciais da T4 (`src/styles/`): `tsc --noEmit` sem erros; `biome ci .` "Checked 45 files in 24ms. No fixes applied."; `vitest run` "Test Files 8 passed (8), Tests 99 passed (99)". Não há teste novo: a tarefa não muda código executado localmente. A sintaxe dos YAML foi conferida só por leitura (não validada por ferramenta).
+- S7: **pendente**. Apoio por revisão dos YAML contra o ADR 002: gatilhos; `npm ci`, `validate`, `build`; envio só de `dist/`; `include-hidden-files` ausente (padrão `false`); deploy depende do build, só em `refs/heads/main`, ambiente `github-pages`, apenas `pages: write` e `id-token: write`; resto `contents: read`; `concurrency` `pages` sem cancelamento. Complemento: `persist-credentials: false` no checkout.
+- S8: documento pronto para leitura; aceite do usuário **pendente**. Rollback **não exercitado**. O modelo do `deploy.yml` de passagem no guia nunca foi executado.
+- S3: **pendente** (sem push; `redesign` ainda não existe no remoto).
+- Notas de release das ações: lidas em 2026-12-04 por leitura resumida (WebFetch) das páginas de releases, READMEs e `action.yml`. Não verificado: runner mínimo do `checkout@v7` e a execução real das ações. O README do `setup-node` sugere desligar cache em fluxos privilegiados; o cache fica só no job de build (`contents: read`), como pede o ADR 002.
+- Volta atrás e saúde: no guia. Nada publicado; para desfazer, descartar os arquivos novos (apagar pede aprovação) e as duas linhas do `AGENTS.md`.
+**Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` na cópia de trabalho com T3 e T4: saída 0 (48 arquivos no lint, 10 arquivos e 351 testes). YAML revisados só por leitura contra o ADR 002, sem divergência; `persist-credentials: false` aceito. O diff do `AGENTS.md` na T3 são só os dois apontamentos (seções 10 e 13). Ordem do M1 e `docs/`: `main` exclui `docs/` pelo `_config.yml`; o `deploy.yml` de passagem copia só `index.html` e `app-ads.txt`, o merge do M1 (que remove o `_config.yml`) só vem depois de a origem ser Actions, que envia só `dist/`, e o `git revert -m 1` restaura o `_config.yml` antes de qualquer volta à origem por branch. Coberto. Tags `v7`/`v7.0.1`, `v7`/`v7.2.0`, `v5`/`v5.0.0` e `v5`/`v5.0.1` das quatro ações conferidas por `git ls-remote` (só leitura); `origin` sem `redesign`, `origin/main` em `bc65ab0`.
+- S3 e S7: **pendentes** (sem push). S8: aceite do usuário pendente. Runner mínimo do `checkout@v7` segue não verificado (relevante só para runner próprio; os fluxos usam `ubuntu-latest`).
+- Melhorias não bloqueantes no guia (aplicar na T9 ou antes do M1): no passo 5, e após correção urgente em `main`, dizer como resolver os outros conflitos prováveis, a favor de `redesign` (`index.html`, que na branch é o modelo do Vite, com o texto corrigido levado ao conteúdo; `_config.yml`, que continua removido); avisar na S3 que o PR é para `redesign`, não para a branch padrão.
+**Devolvida porque:**
+
+---
+
+### Tarefa T4: Identidade visual (tokens, fontes e base)
+
+**Objetivo:** as páginas pré-renderizadas usam os tokens dos dois temas, as três fontes auto-hospedadas, o contêiner de 1120px e o ponto de quebra de 760px.
+**Área:** `src/styles/`, importação das fontes  ·  **Depende de:** T2
+**Cenários cobertos:** S11, S27 (parte automatizada); preparo de S6, S10 e S13 (provados na T9)
+**O que verificar:**
+- `tokens.css` é a única fonte de cores, tipografia, espaços, raios e movimento, com nomes semânticos; diferenças de cor somente as da tabela do ADR 004 (outra é ponto de parada);
+- escuro em `:root` e claro em `:root[data-theme="light"]`, com `color-scheme` coerente;
+- teste lê os tokens e confere os pares declarados (4,5:1 e 3:1) nos dois temas, e falha com cor literal fora dos tokens;
+- fontes, subconjuntos, `font-display: swap` e pilhas de reserva conforme o ADR 004; nenhum recurso externo;
+- rolagem suave e animações só dentro de `prefers-reduced-motion: no-preference`.
+
+**Comandos:**
+- **Antes e durante:** nenhum (fontes já instaladas por C5).
+- **Depois (opcional):** C9 e C11 para olhar cedo as fontes e o tema.
+
+**Definition of Done:**
+- [x] testes direcionados passando
+- [x] cenários acima com evidência
+- [x] notas de release e volta atrás, quando relevantes
+- [x] revisada pelo Tech Lead
+
+**Situação:** concluída; aprovada na revisão em 2026-12-04
+**Evidência:** (Developer, 2026-12-04, branch `feat/b1-base`, nada commitado)
+- Arquivos: `src/styles/tokens.css`, `base.css`, `index.ts` (fontes, tokens e base), `test-css.ts` (apoio dos testes), `tokens.test.ts`, `styles.test.ts`; uma linha em `src/entry-client.tsx` (`import './styles/index.ts'`). Sem dependência nova.
+- Validação: `npm run validate` com saída 0: `tsc --noEmit` sem erros; `biome ci .` "Checked 48 files in 24ms. No fixes applied."; `vitest run` "Test Files 10 passed (10), Tests 351 passed (351)". Hash de `git status --porcelain --untracked-files=all` igual antes e depois (`0f3cbec3…`). Execuções anteriores falharam por formatação (lint) e, depois, em 2 testes da T2 que esperam `<main>` sem classe; corrigido nos estilos (o contêiner vale para `main` e `.container`; `App.tsx` não mudou).
+- S11 coberto (automatizado): `tokens.test.ts` confere os pares de texto (4,5:1) e de indicadores (3:1) nos dois temas e reprova os pares do mockup; `styles.test.ts` reprova cor, tipografia, espaço, raio e duração literais fora de `tokens.css`, com casos negativos. Uso real dos pares: S29 e S36.
+- S27 parcial (automatizado, leitura do CSS): rolagem suave e transições só em `prefers-reduced-motion: no-preference`, com casos negativos. Manual ou emulação: pendente (T9).
+- S6, S10, S13 (preparo): famílias, `font-display: swap`, pilhas de reserva e arquivos locais conferidos no CSS dos pacotes (automatizado). Build real e navegador: pendentes (C9/C11 opcionais; prova na T9). S12 pendente (T9).
+- Cores: os papéis do design system foram comparados por leitura com `tokens.css` nos dois temas, sem diferença; as únicas diferenças em relação ao mockup são as da tabela do ADR 004. Para a revisão: no escuro, `#D97745` também não atinge 4,5:1 em `surface-bright` e `surface-variant`; nessas superfícies vale `--color-accent-text-on-highest` (`#FFB694`, cor já da tabela). Cores dos apps como texto são declaradas até `surface-container-highest`.
+- Fontes: Playfair e Red Hat Mono entram pelos CSS de eixo (todos os subconjuntos, separados por `unicode-range`); Poppins só latino.
+- Release: nada publicado e nada muda para visitantes; no novo site, tema escuro, fontes próprias e base visual. O tema claro existe nos tokens, sem botão (T8); `theme-color` é da T8.
+- Volta atrás: retirar o import em `src/entry-client.tsx` e a pasta `src/styles/` (apagar pede aprovação). Saúde: `validate` verde; no C9, `check-dist` verde com as fontes em `dist/assets/`.
+- Build real (**real**; C9 executado pelo Conductor com aprovação, 2026-12-04): `npm run build` com saída 0; CSS 11,22 kB (gzip 2,55), JS 221,65 kB (gzip 69,44); Playfair `opsz` normal e itálica em todos os subconjuntos (latino 109,59 e 129,01 kB), Poppins latino 400/500/600 (woff2 e woff), Red Hat Mono latino e latino estendido; `dist/` com 1,1 MB; "Artifact \"dist\" passed every check.".
+**Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` com saída 0 (48 arquivos no lint, 10 arquivos e 351 testes). Cores, escala tipográfica, espaços, raios e movimento comparados por leitura com o design system, sem diferença além da tabela do ADR 004. `dist/` do C9 conferido por leitura: as 5 páginas ligam a folha de estilos, nenhum endereço externo no CSS, `app-ads.txt` idêntico ao de `origin/main`. S11 coberto (automatizado); S27 parcial; S6, S10, S12, S13 pendentes (navegador; C11 não executado).
+- ADR 004: a frase "nas demais superfícies `#D97745` passa" está incorreta no escuro: cerca de 3,7:1 em `surface-bright` e 3,0:1 em `surface-variant`; `#FFB694` dá cerca de 6,8:1 e 5,5:1. Hoje nenhum estilo usa texto de destaque nessas superfícies (sem efeito visível). Recomendada a correção do ADR, com ciência do usuário.
+- Para T5 e T6 (não bloqueante): no claro, `--color-accent-text` e `--color-primary` são iguais, então o ponteiro sobre link não muda a cor (link precisa de outro sinal quando não for sublinhado; conferir no S36); `main` recebe o contêiner e o espaçamento globalmente, e faixas de largura total precisam ajustar isso sem quebrar o limite de 1120px.
+**Devolvida porque:**
+
+---
+
+### Tarefa T5: Componentes e ícones
+
+**Objetivo:** selo, botão, cartão, tipografia e ícones SVG tipados, extraídos do mockup, existem com papéis e nomes acessíveis corretos nas variações usadas.
+**Área:** `src/components/` (os componentes base e `Icon`), aviso de licença  ·  **Depende de:** T4
+**Cenários cobertos:** S9; extensão de S11 (sem cor literal); preparo de S10 (T9)
+**O que verificar:**
+- variações usadas demonstradas em teste ou em uso; botão e link com a semântica certa; ícone decorativo escondido de leitor de tela e botão só com ícone com nome acessível;
+- nenhum texto fixo nos componentes;
+- ícones Material Symbols em SVG, só os necessários (no mockup: `arrow_back`, `arrow_outward`, `favorite`, `info`, `light_mode`, `menu`, `menu_book`, `monitoring`, `picture_as_pdf`, `shop`; mais os de fechar e tema escuro, se usados), com aviso da licença Apache 2.0 e origem registrada;
+- sem fonte de ícones, pacote novo, base64 ou importação de `design/`.
+
+**Comandos:**
+- **Antes e depois:** nenhum.
+- **Durante:** o mockup usa fonte de ícones, não SVG, e a tabela C não prevê download. Se o Developer não conseguir obter os SVGs oficiais apenas com leitura, devolve a tarefa pedindo o comando; não desenha de memória um ícone apresentado como oficial.
+
+**Definition of Done:**
+- [ ] testes direcionados passando
+- [ ] cenários acima com evidência (**simulada**)
+- [ ] notas de release e volta atrás, quando relevantes
+- [ ] revisada pelo Tech Lead
+
+**Situação:** a fazer
+**Evidência:**
+**Devolvida porque:**
+
+---
+
+### Tarefa T6: Estrutura navegável
+
+**Objetivo:** header, footer, Home com as cinco seções só com título, 3 páginas de app só com o nome e "não encontrado" navegam entre si, com todo texto vindo do conteúdo PT-BR.
+**Área:** `src/content/`, páginas, header, footer, layout, contexto de idioma  ·  **Depende de:** T5
+**Cenários cobertos:** S14, S16, S17, S28, S30; preparo de S12, S19, S39 e S40 (T9)
+**O que verificar:**
+- AC12, AC13, AC15 a AC18 e AC28 a AC30; modelo de conteúdo do ADR 003, com o não confirmado ausente (sem texto provisório);
+- 5 itens do header apontando para seções existentes, em todas as rotas; pular para o conteúdo e marcos de página;
+- dicionário falso marcado falha se aparecer texto ou atributo de texto fora dele, inclusive na `404`;
+- links de e-mail, LinkedIn e GitHub exatamente como no AC16, conferidos na fonte e em todo link renderizado, sem passar só por ausência; nenhum caminho legal ocupado;
+- ano do footer corrigido no navegador com relógio controlado, sem erro de hidratação;
+- header com lugar para o futuro seletor, sem exibi-lo; uma coluna até 760px; âncora não esconde o título sob o header fixo;
+- `/#sobre`, `/#trajetoria` e `/#contato` presentes.
+
+**Comandos:**
+- **Antes:** nenhum.
+- **Durante (opcional):** C10.
+- **Depois:** C9 e C11, para confirmar o artefato real e a hidratação no navegador. Encerrar o servidor ao fim.
+
+**Definition of Done:**
+- [ ] testes direcionados passando
+- [ ] cenários acima com evidência (S33 continua passando)
+- [ ] notas de release e volta atrás, quando relevantes
+- [ ] revisada pelo Tech Lead
+
+**Situação:** a fazer
+**Evidência:**
+**Devolvida porque:**
+
+---
+
+### Tarefa T7: Menu do celular
+
+**Objetivo:** até 760px a navegação vira um menu utilizável por teclado e toque, que continua utilizável sem JavaScript.
+**Área:** header e menu, conteúdo PT-BR (rótulos)  ·  **Depende de:** T6
+**Cenários cobertos:** S15; extensão de S28 (menu aberto); preparo de S20, S25, S32 e S34 (T9)
+**O que verificar:**
+- AC14, AC23 e AC26: abre e fecha por teclado e clique, informa o estado, fecha ao escolher item e com Esc sem perder o foco; itens fechados não recebem foco;
+- sem JavaScript, ou com o arquivo de script ausente, bloqueado ou lento, a navegação continua acessível no celular e nenhum controle visível fica permanentemente sem funcionar;
+- redimensionar entre 760 e 761px com o menu aberto e voltar pelo histórico não deixa estado quebrado; em tela baixa todos os itens são alcançáveis.
+
+**Comandos:**
+- **Antes:** nenhum.
+- **Durante (opcional):** C10.
+- **Depois:** C9 e C11. Encerrar o servidor ao fim.
+
+**Definition of Done:**
+- [ ] testes direcionados passando
+- [ ] cenários acima com evidência (toque em aparelho real **pendente** até o M1)
+- [ ] notas de release e volta atrás, quando relevantes
+- [ ] revisada pelo Tech Lead
+
+**Situação:** a fazer
+**Evidência:**
+**Devolvida porque:**
+
+---
+
+### Tarefa T8: Tema claro e escuro
+
+**Objetivo:** o site abre escuro na primeira visita, o botão alterna em todas as páginas e a escolha persiste sem piscar, mesmo com armazenamento indisponível.
+**Área:** modelo `index.html` (script no `<head>`), botão de tema, header, conteúdo PT-BR  ·  **Depende de:** T7
+**Cenários cobertos:** S21, S22, S24; extensão de S28 (dois estados do botão), S30 (sem preferência salva, escuro) e S33 (tema claro salvo); preparo de S20, S23, S32 e S37 (T9)
+**O que verificar:**
+- AC19 a AC22 e a seção "Tema" do ADR 004: chave `lt-theme`, preferência do sistema ignorada, script antes dos estilos e concordando com o botão em chave e valores;
+- ícone, nome acessível, `color-scheme` e `theme-color` coerentes; persistência ao navegar, recarregar e em `pageshow`; várias trocas mantêm a última;
+- acesso, leitura ou escrita lançando erro, armazenamento cheio e valor inválido: abre escuro e o botão funciona;
+- sem JavaScript, ou com o script do site falhando, não sobra botão de tema sem função.
+
+**Comandos:**
+- **Antes:** nenhum.
+- **Durante (opcional):** C10.
+- **Depois:** C9 e C11, para conferir a ordem do script no HTML gerado e a hidratação. Encerrar o servidor ao fim.
+
+**Definition of Done:**
+- [ ] testes direcionados passando
+- [ ] cenários acima com evidência (armazenamento por mock declarado **simulado**)
+- [ ] notas de release e volta atrás (a chave de preferência é o único dado novo no navegador)
+- [ ] revisada pelo Tech Lead
+
+**Situação:** a fazer
+**Evidência:**
+**Devolvida porque:**
+
+---
+
+### Tarefa T9: Prova final do bloco
+
+**Objetivo:** o bloco está provado sobre um build limpo, com validação completa, auditoria, Lighthouse, roteiro manual do usuário e relatório do QA cenário a cenário.
+**Área:** evidências na pasta do bloco (`qa-report.md` é do QA); correções dentro do escopo aprovado  ·  **Depende de:** T3, T8
+**Cenários cobertos:** S1, S29, S31 (finais); S6, S8, S10, S12, S13, S18, S19, S20, S23, S25, S26, S27, S32, S34, S36, S37, S38, S39, S40 (roteiro manual do usuário); S3 e S7 conforme houver push; conferência de S33 e S35 no `validate`
+**O que verificar:**
+- roteiro em PT-BR, passo a passo, cobrindo cada cenário manual com o resultado esperado, repetindo a lista inteira a cada resposta (seção 11 do `AGENTS.md`); inclui desfazer as configurações de navegador alteradas (S13, S20, S26, S27, S32, S37, S40);
+- S29: Home e uma rota de app, celular e computador, 4 categorias acima de 90, com versões e notas (4 medições); abaixo de 90 com correção em arquitetura, fontes ou desenho é ponto de parada;
+- S1 registra versões e commit; `origin/main` e o site atual sem alteração;
+- o que não puder ser provado fica **pendente**, e a prova no endereço público fica para o M1.
+
+**Comandos:**
+- **Antes (Conductor):** C7, C8, depois `npm run validate`, C9 e C11, nesta ordem. C8 apaga e recria `node_modules`.
+- **Durante:** C12, um OK por medição, ou o usuário mede pelo Chrome DevTools. Para o C12, a versão exata do Lighthouse precisa ser informada no pedido; consultá-la no registro (`npm view lighthouse version`) não está na tabela C e pede aprovação própria. Qualquer correção de código exige novo C9 e novo C11.
+- **Depois:** encerrar o processo do `preview`. Commit, push e PR para `redesign` são do usuário.
+
+**Definition of Done:**
+- [ ] `npm run validate` e build limpo passando
+- [ ] todos os cenários S1 a S40 com situação, meio e evidência no `qa-report.md`
+- [ ] notas de release, volta atrás e saúde
+- [ ] revisada pelo Tech Lead e linha do plano atualizada
+
+**Situação:** a fazer
+**Evidência:**
+**Devolvida porque:**
