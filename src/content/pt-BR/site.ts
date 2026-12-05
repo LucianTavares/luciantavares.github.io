@@ -2,6 +2,21 @@ import type { SiteContent } from '../types.ts';
 import { apps } from './apps.ts';
 
 export const site: SiteContent = {
+  brand: 'LT / engenharia',
+  skipLink: 'Pular para o conteúdo',
+  navigationLabel: 'Navegação principal',
+  menuLabel: 'Menu',
+  sections: {
+    sobre: 'Sobre',
+    apps: 'Apps',
+    opensource: 'Open Source',
+    trajetoria: 'Trajetória',
+    contato: 'Contato',
+  },
+  footer: {
+    signature: 'LT / engenharia · Santa Catarina, Brasil',
+    copyright: (year) => `© ${year} Lucian Tavares`,
+  },
   home: {
     heading: 'Lucian Tavares',
     // Title and description are the ones of the currently published site.

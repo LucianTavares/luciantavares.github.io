@@ -1,0 +1,14 @@
+/* Home: one column of sections, separated by a hairline. */
+.intro {
+  padding-bottom: var(--space-section);
+}
+
+.section {
+  padding-block: var(--space-section);
+  border-top: var(--border-width) solid var(--color-outline-variant);
+}
+
+/* The main content already leaves room before the footer. */
+.section:last-child {
+  padding-bottom: 0;
+}

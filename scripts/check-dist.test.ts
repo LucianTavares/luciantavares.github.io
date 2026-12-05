@@ -1,12 +1,13 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process';
-import { readFile, rm, symlink } from 'node:fs/promises';
+import { readdir, readFile, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from '../src/entry-server.tsx';
-import { checkDist } from './check-dist.ts';
+import { routes } from '../src/routes.ts';
+import { checkDist, LICENCE_FILES } from './check-dist.ts';
 import { prerender } from './prerender.ts';
-import { createClientBuild, writeFileIn } from './test-artifact.ts';
+import { createClientBuild, SCRIPT_FILE, writeFileIn } from './test-artifact.ts';
 
 let dist: string;
 
@@ -38,11 +39,52 @@ describe('checkDist', () => {
     expect(await checkDist(dist)).toEqual([]);
   });
 
-  it('accepts the licence text published from public/', async () => {
-    const file = 'licenses/apache-2.0.txt';
-    await writeFileIn(dist, file, await readFile(join('public', file), 'utf8'));
+  it('requires every licence text published from public/', async () => {
+    const published = await readdir(join('public', 'licenses'));
 
-    expect(await checkDist(dist)).toEqual([]);
+    expect(LICENCE_FILES).toHaveLength(4);
+    expect(published.map((name) => `licenses/${name}`).sort()).toEqual(LICENCE_FILES);
+  });
+
+  it.each(LICENCE_FILES)('rejects an artifact without %s', async (file) => {
+    await rm(join(dist, file));
+
+    expect(await checkDist(dist)).toEqual([`${file}: licence file is missing`]);
+  });
+
+  it.each(LICENCE_FILES)('rejects an empty %s', async (file) => {
+    await writeFileIn(dist, file, '\n');
+
+    expect(await checkDist(dist)).toEqual([`${file}: licence file is empty`]);
+  });
+
+  it.each([
+    ['lost every legal comment', 'export {};\n'],
+    ['keeps only other notices', '/*! @license React */\nexport {};\n'],
+  ])('rejects scripts that %s', async (_label, script) => {
+    await writeFileIn(dist, SCRIPT_FILE, script);
+
+    expect(await checkDist(dist)).toEqual([
+      'scripts: no script keeps the "@license Apache-2.0" notice of the icons',
+    ]);
+  });
+
+  it('does not take a notice outside the scripts for the one of the icons', async () => {
+    await writeFileIn(dist, SCRIPT_FILE, 'export {};\n');
+    await addToBody('<p>@license Apache-2.0</p>');
+
+    await expectViolation(/no script keeps the "@license Apache-2\.0" notice/);
+  });
+
+  it('links the favicon from every page and rejects the artifact without it', async () => {
+    for (const route of routes) {
+      expect(await readFile(join(dist, route.file), 'utf8')).toContain(
+        '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
+      );
+    }
+    await rm(join(dist, 'favicon.svg'));
+
+    await expectViolation(/index\.html: referenced file is missing: "\/favicon\.svg"/);
   });
 
   it('accepts anchors, outside links, legal pages and local stylesheets with their files', async () => {
@@ -128,14 +170,17 @@ describe('checkDist', () => {
     await expectViolation(/inline \(data URI\) image/);
   });
 
-  it.each(['<a href="">x</a>', '<a href="#">x</a>', '<a href="  ">x</a>'])(
-    'rejects the empty or placeholder link %s',
-    async (markup) => {
-      await addToBody(markup, '404.html');
+  it.each([
+    '<a href="">x</a>',
+    '<a href="#">x</a>',
+    '<a href="  ">x</a>',
+    '<a href="/#">x</a>',
+    '<a href="https://example.com/#">x</a>',
+  ])('rejects the empty or placeholder link %s', async (markup) => {
+    await addToBody(markup, '404.html');
 
-      await expectViolation(/404\.html: empty or placeholder link/);
-    },
-  );
+    await expectViolation(/404\.html: empty or placeholder link/);
+  });
 
   it('rejects a missing route', async () => {
     await rm(join(dist, 'apps/glicemia-facil/index.html'));
@@ -143,8 +188,11 @@ describe('checkDist', () => {
     await expectViolation(/route "app-glicemia-facil" was not generated/);
   });
 
-  it('rejects a route without content', async () => {
-    await editPage('apps/com-deus/index.html', /<main>.*<\/main>/s, '<main> </main>');
+  it.each([
+    ['empty main content', '<main> </main>'],
+    ['no main content', ''],
+  ])('rejects a route with %s, even with header and footer', async (_label, replacement) => {
+    await editPage('apps/com-deus/index.html', /<main[^>]*>.*<\/main>/s, replacement);
 
     await expectViolation(/apps\/com-deus\/index\.html: page has no content/);
   });

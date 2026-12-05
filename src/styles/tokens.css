@@ -128,6 +128,8 @@
   --size-control: 2.25rem;
   /* How far a main action rises under the pointer. */
   --offset-hover-lift: -2px;
+  /* Height of the fixed header, in rem so that it grows with the text. */
+  --size-header: 4rem;
 
   /* Motion. Only used inside "prefers-reduced-motion: no-preference". */
   --duration-state-change: 150ms;
@@ -199,5 +201,12 @@
     --type-mono-stat-line: 2.125rem;
     --space-section: 48px;
     --space-page-margin: 20px;
+    /* Without the script: brand on one row and the navigation below it. */
+    --size-header: 7rem;
+  }
+
+  /* With the script the navigation is behind the menu button: brand and button on one row. */
+  :root:has([data-menu]) {
+    --size-header: 4rem;
   }
 }

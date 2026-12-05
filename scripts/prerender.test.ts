@@ -18,6 +18,7 @@ afterEach(async () => {
 });
 
 const read = (file: string) => readFile(join(dist, file), 'utf8');
+const year = new Date().getFullYear();
 
 describe('prerender', () => {
   it('writes the five outputs of the route table with readable content and its own head', async () => {
@@ -33,13 +34,16 @@ describe('prerender', () => {
     const home = await read('index.html');
     expect(home).toContain('<html lang="pt-BR">');
     expect(home).toContain('<title>Lucian Tavares | Backend Engineer</title>');
-    expect(home).toContain('<div id="root" data-route="home"><main><h1>Lucian Tavares</h1>');
+    expect(home).toContain(`<div id="root" data-route="home" data-year="${year}">`);
+    expect(home).toMatch(/<main id="conteudo"[^>]*>.*<h1[^>]*>Lucian Tavares<\/h1>/s);
+    for (const id of ['sobre', 'trajetoria', 'contato']) expect(home).toContain(`id="${id}"`);
+    expect(home).toContain(`© ${year} Lucian Tavares`);
     const app = await read('apps/glicemia-facil/index.html');
-    expect(app).toContain('<h1>Glicemia Fácil</h1>');
+    expect(app).toMatch(/<h1[^>]*>Glicemia Fácil<\/h1>/);
     expect(app).toContain('href="https://luciantavares.github.io/apps/glicemia-facil/"');
     const notFound = await read('404.html');
     expect(notFound).toContain('data-route="not-found"');
-    expect(notFound).toContain('<a href="/">Voltar para a página inicial</a>');
+    expect(notFound).toMatch(/<a href="\/"[^>]*>.*Voltar para a página inicial<\/a>/s);
   });
 
   it('writes nothing when one route fails', async () => {
@@ -63,13 +67,14 @@ describe('prerender', () => {
     const html = fillTemplate(template, {
       lang: 'pt-BR',
       routeId: 'home',
+      year: 2030,
       head: "<title>$& $' </title>",
       html: '<!--app-head--> data-route="" $1',
     });
 
     expect(html).toBe(
       '<html lang="pt-BR"><head><title>$& $\' </title></head>' +
-        '<div data-route="home"><!--app-head--> data-route="" $1</div>',
+        '<div data-route="home" data-year="2030"><!--app-head--> data-route="" $1</div>',
     );
   });
 
@@ -91,14 +96,14 @@ describe('prerender command', () => {
     });
   }
 
-  const page = "({ lang: route.lang, routeId: route.id, head: '', html: 'ok' })";
+  const page = "({ lang: route.lang, routeId: route.id, year: 2030, head: '', html: 'ok' })";
 
   it('exits with zero when every route renders', async () => {
     const result = await run(`export const render = async (route) => ${page};`);
 
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
-    expect(await read('404.html')).toContain('data-route="not-found">ok</div>');
+    expect(await read('404.html')).toContain('data-route="not-found" data-year="2030">ok</div>');
   });
 
   it('exits with an error when a route fails to render', async () => {

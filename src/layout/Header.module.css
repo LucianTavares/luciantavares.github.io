@@ -1,0 +1,137 @@
+/* Stays visible while scrolling. Its height is "--size-header", which anchors take into account. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: var(--border-width) solid var(--color-outline-variant);
+  background-color: var(--color-surface);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: var(--space-gutter-xs) var(--space-gutter-md);
+  min-height: var(--size-header);
+}
+
+.brand,
+.link {
+  color: var(--color-on-surface);
+  text-decoration: none;
+}
+
+.brand {
+  font-family: var(--font-mono);
+  font-size: var(--type-title-md-size);
+  font-weight: var(--type-title-md-weight);
+  line-height: var(--type-title-md-line);
+  white-space: nowrap;
+}
+
+.nav {
+  margin-inline-start: auto;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-gutter-xs) var(--space-gutter-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-block;
+  padding-block: var(--space-gutter-xs);
+  color: var(--color-on-surface-variant);
+  font-size: var(--type-label-lg-size);
+  font-weight: var(--type-label-lg-weight);
+  letter-spacing: var(--type-label-lg-tracking);
+  line-height: var(--type-label-lg-line);
+}
+
+/* Repeat the colour to win over the global link colour, and give another cue. */
+.brand:hover,
+.link:hover {
+  color: var(--color-on-surface);
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-gutter-sm);
+}
+
+/* Takes no room while there is no control. */
+.actions:empty {
+  display: none;
+}
+
+/* The menu button is only for small screens. */
+.nav .toggle {
+  display: none;
+}
+
+@media (width <= 760px) {
+  .brand {
+    white-space: normal;
+  }
+
+  /* Without the script: the brand on one row and the whole navigation below it. */
+  .nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .actions {
+    margin-inline-start: auto;
+  }
+
+  /* With the script ("data-menu"): brand and button on one row, the list behind the button. */
+  .bar:has(.nav[data-menu]) {
+    flex-wrap: nowrap;
+  }
+
+  .nav[data-menu] {
+    order: 0;
+    flex-basis: auto;
+  }
+
+  .nav[data-menu] + .actions {
+    margin-inline-start: 0;
+  }
+
+  .nav .toggle {
+    display: inline-flex;
+  }
+
+  /* Over the page, below the header. On low screens it scrolls, so every item can be reached. */
+  .nav[data-menu] .list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    max-height: calc(100dvh - var(--size-header) - var(--border-width));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-gutter-md) var(--space-page-margin);
+    border-block: var(--border-width) solid var(--color-outline-variant);
+    background-color: var(--color-surface-container-low);
+  }
+
+  .nav[data-menu="closed"] .list {
+    display: none;
+  }
+
+  /* The whole row answers to the touch. */
+  .nav[data-menu] .link {
+    display: block;
+    padding-block: var(--space-gutter-sm);
+  }
+}

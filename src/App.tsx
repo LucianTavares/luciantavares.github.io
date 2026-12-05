@@ -1,18 +1,36 @@
+import { ContentContext } from './content/context.ts';
 import type { SiteContent } from './content/types.ts';
-import { pageContent } from './head.ts';
-import type { Route } from './routes.ts';
+import { Layout } from './layout/Layout.tsx';
+import { AppPage } from './pages/AppPage.tsx';
+import { HomePage } from './pages/HomePage.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import type { Page, Route } from './routes.ts';
 
 type AppProps = {
   route: Route;
   /** Visible text always comes from the content of the language, never from the component. */
   content: SiteContent;
+  /** Year written in the delivered HTML. */
+  buildYear: number;
 };
 
-export function App({ route, content }: AppProps) {
+function CurrentPage({ page }: { page: Page }) {
+  switch (page.kind) {
+    case 'home':
+      return <HomePage />;
+    case 'app':
+      return <AppPage appId={page.appId} />;
+    case 'not-found':
+      return <NotFoundPage />;
+  }
+}
+
+export function App({ route, content, buildYear }: AppProps) {
   return (
-    <main>
-      <h1>{pageContent(route, content).heading}</h1>
-      {route.page.kind === 'not-found' && <a href="/">{content.notFound.homeLink}</a>}
-    </main>
+    <ContentContext value={content}>
+      <Layout buildYear={buildYear}>
+        <CurrentPage page={route.page} />
+      </Layout>
+    </ContentContext>
   );
 }

@@ -7,6 +7,10 @@
 - Na primeira visita o tema é sempre escuro; o visitante pode trocar e a escolha fica salva.
 - O mockup está em `design/apps/stitch_lucian_tavares_portfolio_redesign/`. Ícones e prints reais ainda não foram adicionados.
 - Perguntas 4 a 7 e 9 a 13 da story ficam para antes do B2 e do B3.
+- Decisão do usuário (2026-12-04, revisão da T7): aceitas a lista do menu sobre a página, o ícone "fechar" com o menu aberto e os itens na cor secundária.
+- Decisão do usuário (2026-12-04, antes da T8): o botão de tema fica à direita do botão de menu (ordem inversa à do mockup).
+- Decisão do usuário (2026-12-04, antes da T7): favicon como monograma "LT" em SVG na cor de destaque do design, conferido por ele no navegador.
+- Decisão do usuário (2026-12-04, antes da T7): o `check-dist` passa a exigir os 4 textos de licença e o aviso `@license` dos ícones no artefato; fazer junto com a T7.
 - Decisão do usuário (2026-12-04): publicar também o texto da licença OFL-1.1 das fontes (Playfair, Poppins, Red Hat Mono) em `public/licenses/`.
 - Decisão do usuário (2026-12-04, T5): manter o sublinhado do botão principal sob o ponteiro (ajuste visual além do ADR 004, aprovado).
 - Decisão do usuário (2026-12-04, T5): incluir o texto completo da licença Apache 2.0 (ícones Material Symbols) no projeto e no site publicado.

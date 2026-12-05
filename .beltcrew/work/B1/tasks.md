@@ -261,13 +261,37 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - **Depois:** C9 e C11, para confirmar o artefato real e a hidratação no navegador. Encerrar o servidor ao fim.
 
 **Definition of Done:**
-- [ ] testes direcionados passando
-- [ ] cenários acima com evidência (S33 continua passando)
-- [ ] notas de release e volta atrás, quando relevantes
-- [ ] revisada pelo Tech Lead
+- [x] testes direcionados passando
+- [x] cenários acima com evidência (S33 continua passando)
+- [x] notas de release e volta atrás, quando relevantes
+- [x] revisada pelo Tech Lead
 
-**Situação:** a fazer
-**Evidência:**
+**Situação:** concluída; aprovada na revisão em 2026-12-04 (conferência visual do C11 pelo usuário ainda sem resultado)
+**Evidência:** (Developer, 2026-12-04, branch `feat/b1-base` sobre `ae696e5`, nada commitado; nenhum build, instalação, servidor ou alteração de git)
+- Arquivos novos: `src/layout/` (`Layout`, `Header`, `Footer`, `.module.css`, `navigation.test.tsx`), `src/pages/` (`HomePage`, `AppPage`, `NotFoundPage`, `Pages.module.css`), `src/content/` (`context.ts`, `links.ts`, `sections.ts`, `links.test.ts`), `src/test/server-render.ts`, `src/styles/font-licences.test.ts`, `public/licenses/ofl-1.1-{playfair,poppins,red-hat-mono}.txt`. Alterados: `App`, `page`, `mount`, `entry-server`, `content/{types,apps,pt-BR/site}`, `styles/{tokens,base}.css`, `scripts/{prerender,check-dist}.ts`, `vite.config.ts`, `THIRD-PARTY-NOTICES.md` e testes. Sem dependência nova.
+- Validação: `npm run validate` com saída 0: `tsc --noEmit` sem erros; `biome ci .` "Checked 80 files in 15ms. No fixes applied."; `vitest run` "Test Files 15 passed (15), Tests 521 passed (521)". Hash de `git status --porcelain --untracked-files=all` igual antes e depois (`3d715ab1…`). Execuções anteriores falharam por formatação (1 arquivo) e por um artefato dos testes (renderizadores de servidor e de navegador no mesmo contexto de idioma; resolvido em `src/test/server-render.ts`).
+- S14 coberto, **simulado** (jsdom, sobre o HTML pré-renderizado das 5 saídas): marca para `/`, 5 itens `/#…`, alvos existentes na Home, sem seletor e sem botão. Marcos, um `h1`, pular para o conteúdo e ordem de foco também (preparo de S25).
+- S16 coberto, **simulado** (relógio controlado): virada de ano, ano anterior no visitante, anos depois e mesmo ano, sem erro recuperável nem `console.error`; um caso sem `data-year` prova que a divergência é detectada.
+- S17 coberto (automatizado): fonte única `links.ts` com os valores do AC16; regra sobre todo link das 5 saídas, com casos negativos (o esqueleto não renderiza e-mail nem perfis). `check-dist` passou a reprovar também endereço terminado em `#` (observação do QA na T2).
+- S28 coberto na parte da T6 (automatizado): dicionário marcado nas 5 rotas, na tela, nos atributos de texto e no `<head>`, com caso negativo. Pendente: menu (T7) e estados do botão de tema (T8).
+- S30 coberto para `/`, `#sobre`, `#trajetoria`, `#contato`, título, descrição e `app-ads.txt` (automatizado, pasta temporária). Pendente: tema sem preferência salva (T8).
+- S33 continua passando (**simulado**). S5: `check-dist` agora exige conteúdo dentro do `main` (header e footer sozinhos não contam).
+- Licenças OFL-1.1 (decisão do usuário): `git hash-object` igual ao do `LICENSE` de cada pacote instalado (`a1986906…`, `3c49f41b…`, `d0a53ffa…`) e `cmp` sem diferença; teste novo compara os bytes e o apontamento no aviso.
+- Comentário `@license`: pela leitura do Vite 8.4.1 instalado, o build minificado descarta comentários legais (`legal: !options.minify`); corrigido em `vite.config.ts` (`rolldownOptions.output.comments.legal`). **Não provado**: depende do C9.
+- Pendente (C9 e C11): build real; `dist/licenses/*` iguais a `public/licenses/*`; `@license Apache-2.0` no JS gerado; hidratação no navegador. O `dist/` atual é anterior à T6. S12, S19, S25, S39, S40: preparados, provas na T9. Âncora sob o header fixo (`--size-header` com `scroll-padding-top`) e quebra da navegação no celular não observadas em navegador.
+- Além dos ADRs: atributo `data-year` ao lado de `data-route` (o navegador repete o ano do build ao hidratar).
+- Textos novos para o usuário: "Pular para o conteúdo", "Navegação principal" (nome acessível) e "Sobre", "Apps", "Open Source", "Trajetória", "Contato" também como títulos das seções.
+- Contraste (nota do QA): a T6 não acrescenta uso de borda `--color-accent` (header usa sublinhado; a 404 usa o botão principal).
+- Favicon (observação da T2): continua ausente; decisão do usuário.
+- Release: nada publicado. No novo site: header fixo, footer, Home com as cinco seções, páginas dos apps e "não encontrado" no mesmo layout. Volta atrás: descartar as mudanças não commitadas (apagar arquivos pede aprovação). Saúde: `validate` verde; no C9, `check-dist` verde; no C11, console sem erros.
+- Build real (**real**; C9 executado pelo Conductor com aprovação, 2026-12-04): `npm run build` com saída 0; CSS 17,71 kB (gzip 3,71), JS 230,84 kB (gzip 73,45); 5 páginas; `check-dist` verde; `dist/licenses/` com Apache 2.0 e 3 OFL idênticos a `public/` (`cmp`); `@license Apache-2.0` uma vez no JS; os 5 HTML com `data-year`; `app-ads.txt` idêntico ao de `origin/main`.
+**Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` repetido com saída 0 (80 arquivos no lint, 15 arquivos e 521 testes). `dist/` conferido só por leitura: nenhum fonte ou arquivo público mais novo que o build; os 4 textos de licença iguais (`cmp`); comentário `@license` presente; `app-ads.txt` igual ao de `origin/main`; HTML da Home e da `404` com layout, âncoras e `data-year`. S14, S16 (**simulados**), S17, S28 (parte da T6) e S30 (parte da T6) cobertos; S33 continua passando (**simulado**). Licenças OFL (decisão do usuário em `decisions.md`) cobertas; fecham as pendências de licença da T5.
+- Aceitos, sem mudar o escopo: `data-year` (concretiza o ano do footer do ADR 003; vale registrar no ADR 001 na próxima revisão de ADRs); comentários legais mantidos em `vite.config.ts` (comprovado no C9); `check-dist` mais rígido com `#` final e `main` vazio.
+- Pendente: resultado do C11 (usuário olhando o `preview`); erro de hidratação ou falha de navegação ali **reabre a T6**. S12, S19, S25, S39 e S40 seguem para a T9. Textos novos ("Pular para o conteúdo", "Navegação principal", títulos das seções) entram no S39.
+- Favicon: ausente aqui e no `index.html` de `origin/main` (sem regressão). Decisão visual do usuário antes da T9, porque o pedido de `/favicon.ico` responde 404 no `preview` e pode afetar S18 e S29. O ADR 004 prevê o favicon em `public/`.
+- Sugestão, fora do escopo até o usuário aceitar: o `check-dist` passar a exigir os 4 textos de licença e o `@license` no JS (hoje só o C9 conferido à mão pega a perda).
+- Para a T7: o botão do menu não pode ficar visível sem JavaScript (o teste atual exige HTML entregue sem controle no header; ajustar preservando essa intenção); a altura de `--size-header` no celular (7rem) supõe a navegação quebrada abaixo da marca e precisa valer para o header que a T7 entregar, com e sem JavaScript, sem esconder o título da âncora.
+- Para o B3: `healthRelated` opcional e ausente faria o teste de aviso de saúde (ADR 003) passar sem exigir nada; definir o valor de cada app quando confirmado.
 **Devolvida porque:**
 
 ---
@@ -288,13 +312,31 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - **Depois:** C9 e C11. Encerrar o servidor ao fim.
 
 **Definition of Done:**
-- [ ] testes direcionados passando
-- [ ] cenários acima com evidência (toque em aparelho real **pendente** até o M1)
-- [ ] notas de release e volta atrás, quando relevantes
-- [ ] revisada pelo Tech Lead
+- [x] testes direcionados passando
+- [x] cenários acima com evidência (toque em aparelho real **pendente** até o M1)
+- [x] notas de release e volta atrás, quando relevantes
+- [x] revisada pelo Tech Lead
 
-**Situação:** a fazer
-**Evidência:**
+**Situação:** concluída; aprovada na revisão em 2026-12-04, com duas pendências do usuário: OK das diferenças visuais (ponto de parada 6) e resultado do C11; recusa ou falha reabre a tarefa
+**Evidência:** (Developer, 2026-12-04, branch `feat/b1-base` sobre `ae696e5` e a T6 sem commit; nenhum build, instalação, servidor ou alteração de git)
+- Escopo: T7 mais os dois acréscimos aprovados pelo usuário (favicon; `check-dist` exige licenças e `@license`), registrados em `decisions.md`.
+- Arquivos novos: `src/layout/Navigation.tsx`, `src/layout/menu.test.tsx`, `src/test/header-styles.ts`, `public/favicon.svg`, `src/styles/favicon.test.ts`. Alterados: `src/layout/{Header.tsx,Header.module.css,navigation.test.tsx}`, `src/styles/tokens.css`, `src/components/Button.tsx` (o `IconButton` aceita `ref`), `src/pages/HomePage.tsx` (seções com `tabIndex={-1}`), `src/content/{types.ts,pt-BR/site.ts}`, `index.html`, `scripts/{check-dist.ts,check-dist.test.ts,test-artifact.ts}`. Sem dependência nova.
+- Validação: `npm run validate` com saída 0: `tsc --noEmit` sem erros; `biome ci .` "Checked 85 files in 19ms. No fixes applied."; `vitest run` "Test Files 17 passed (17), Tests 571 passed (571)". Hash de `git status --porcelain --untracked-files=all` igual antes e depois (`37457175…`). Execuções anteriores falharam por tipo (1 teste novo), lint (`favicon.svg` sem `<title>`, propriedade CSS repetida) e testes novos mal montados; corrigidos.
+- S15 coberto, **simulado** (jsdom, `user-event`, com as regras `display` do CSS do header aplicadas à mão, porque o jsdom não avalia consulta de mídia): abre e fecha por clique, Enter e espaço; `aria-expanded`; itens fechados fora da ordem de foco; itens abertos logo após o botão; Esc devolve o foco ao botão (sem tirá-lo de outro lugar); escolher item fecha e leva o foco à seção (ou ao botão, a partir de outra página); fecha quando o foco sai da navegação, no histórico (`popstate`, `pageshow` persistido) e ao passar de 760px (`matchMedia` simulado). Toque em aparelho real: **pendente** (M1).
+- Sem JavaScript (preparo de S20 e S32, **simulado**): o HTML entregue das 5 saídas não tem botão nem `data-menu` e tem os 5 itens; o botão só aparece após a hidratação, sem erro recuperável; a única regra CSS que esconde a lista exige o atributo escrito pelo script. O teste anterior do header sem controle passa sem alteração.
+- `--size-header` até 760px: 7rem sem script, 4rem com script (`:root:has([data-menu])`; sem suporte a `:has`, fica 7rem, que só sobra espaço). Altura real, âncora, tela baixa e 760/761px: **pendentes** (S34, C11).
+- S28 estendido (automatizado): dicionário marcado com o menu aberto nas 5 rotas. Texto novo (S39): "Menu" (nome acessível do botão).
+- S25 preparado. S20, S32, S34: **pendentes** (navegador). S14, S16, S33 continuam passando.
+- Favicon (automatizado): SVG só com formas, cores iguais aos tokens `--color-accent` e `--color-surface` escuro, `<title>` "LT"; ligado no modelo e nas 5 páginas; `check-dist` aceita e reprova a falta do arquivo. Aparência na aba: **pendente** (usuário). Navegadores sem favicon SVG (Safari antigo): não verificado.
+- S5 estendido (automatizado, pasta temporária, **simulado**): `check-dist` exige os 4 textos de licença (ausente ou vazio reprova) e `@license Apache-2.0` em algum JS. Artefato real: **pendente** (C9). O `dist/` atual é anterior e não tem o favicon.
+- Para a revisão, além do mockup: a lista aberta fica sobre a página (não empurra); o botão fica antes da lista, na navegação (na T8, o botão de tema em `.actions` ficará à direita dele; no mockup a ordem é a inversa); ícone vira "fechar" quando aberto. No celular com script, o header encolhe após a hidratação (a navegação sai de baixo da marca): deslocamento de layout a observar no C11 e medir no S29.
+- Release: nada publicado. No novo site: menu no celular e favicon. Volta atrás: descartar as mudanças da T7 (apagar arquivos novos pede aprovação); a T6 sem commit divide arquivos com a T7. Saúde: `validate` verde; no C9, `check-dist` verde; no C11, console sem erros e favicon na aba.
+- Build real (**real**; C9 executado pelo Conductor com aprovação, 2026-12-04; substitui os "pendente (C9)" acima): `npm run build` com saída 0; CSS 18,60 kB (gzip 3,89), JS 232,28 kB (gzip 73,97); 5 páginas; `check-dist` verde; `dist/favicon.svg` igual a `public/` e ligado nos 5 HTML; 4 licenças em `dist/licenses/`; `@license` no JS; `app-ads.txt` igual ao de `origin/main`.
+**Revisão (Tech Lead, 2026-12-04):** aprovada. `npm run validate` repetido com saída 0 (85 arquivos no lint, 17 arquivos e 571 testes); `git status` com o mesmo hash antes e depois. `dist/` conferido só por leitura: nenhum fonte mais novo que o build; favicon, ligações, licenças (`cmp`), `@license` e `app-ads.txt` conferidos; HTML da Home sem botão; regras do menu presentes no CSS gerado. S15 coberto (**simulado**); S28 estendido; S5 estendido (artefato real no C9); preparo de S20, S25, S32 e S34. Toque em aparelho real pendente até o M1.
+- Pendente do usuário (ponto de parada 6, diferenças em relação ao mockup além do ADR 004): (a) a lista aberta fica sobre a página (no mockup ela empurra o conteúdo); (b) o ícone vira "fechar" (no mockup não muda); (c) botão de menu antes da lista, o que deixa o botão de tema da T8 à direita dele (no mockup, tema e depois menu); (d) itens do menu aberto em `on-surface-variant` (no mockup, `on-surface`; as duas passam no contraste). Recomendação: aceitar (a) a (c), que mantêm itens alcançáveis em tela baixa e ordem de foco igual à visual.
+- Sem ponto de parada: "Menu" e o título "LT" não são afirmações públicas (entram no S39); deslocamento de layout na hidratação decorre de AC26 e S32 (estimativa abaixo de 0,1 plausível, **não medida**; S29); seções focáveis podem mostrar anel de foco em volta da seção após escolha por teclado, também no computador (olhar no C11 e S25); sem suporte a `:has`, o próprio header continua com 7rem de altura mínima, não só o espaço das âncoras (navegadores antigos; aceito).
+- Pendente: resultado do C11 (inclui a aparência do favicon na aba, pedida na decisão do usuário); S20, S25, S32 e S34 na T9.
+- Para a T8: botão de tema só após o script (o HTML entregue segue sem controle no header); os testes que contam botões e a ordem de foco precisam ser ajustados preservando a intenção; conferir marca e dois botões em 320px; a posição do botão segue a resposta do item (c).
 **Devolvida porque:**
 
 ---

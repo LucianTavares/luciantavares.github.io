@@ -8,6 +8,16 @@ import { legalPaths, routes } from '../src/routes.ts';
 /** Content of the published `/app-ads.txt`, without a trailing newline. */
 const APP_ADS = 'google.com, pub-9377610551433063, DIRECT, f08c47fec0942fa0';
 
+/** Licence texts that what the site ships requires to be published with it. */
+export const LICENCE_FILES = [
+  'licenses/apache-2.0.txt',
+  'licenses/ofl-1.1-playfair.txt',
+  'licenses/ofl-1.1-poppins.txt',
+  'licenses/ofl-1.1-red-hat-mono.txt',
+];
+/** Notice of the icons, which must survive the minification of the scripts. */
+const ICON_NOTICE = '@license Apache-2.0';
+
 const MANAGEMENT_NAMES = ['agents.md', 'claude.md', 'plan.md', 'docs', 'design'];
 const FORBIDDEN_HOSTS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const TEXT_EXTENSIONS = ['.html', '.css', '.js', '.mjs', '.svg', '.json', '.webmanifest'];
@@ -94,7 +104,8 @@ class Artifact {
   /** Somewhere the visitor can go. */
   checkLink(reference: string, fromFile: string) {
     const value = reference.trim();
-    if (value === '' || value === '#') {
+    // An address ending in a bare "#", such as "/#", names no destination either.
+    if (value === '' || value.endsWith('#')) {
       this.report(fromFile, `empty or placeholder link: href="${reference}"`);
       return;
     }
@@ -152,7 +163,10 @@ function checkRoutes(artifact: Artifact, documents: Map<string, Document>) {
     if (root?.getAttribute('data-route') !== route.id) {
       artifact.report(route.file, `page is not marked as route "${route.id}"`);
     }
-    if (!root?.textContent?.trim()) artifact.report(route.file, 'page has no content');
+    // Header and footer are on every page: only the main content tells that the page has any.
+    if (!root?.querySelector('main')?.textContent?.trim()) {
+      artifact.report(route.file, 'page has no content');
+    }
   }
 }
 
@@ -179,6 +193,7 @@ export async function checkDist(distDir: string): Promise<string[]> {
   }
 
   const documents = new Map<string, Document>();
+  let hasIconNotice = false;
   for (const file of files) {
     const extension = extname(file).toLowerCase();
     if (!TEXT_EXTENSIONS.includes(extension)) continue;
@@ -187,6 +202,7 @@ export async function checkDist(distDir: string): Promise<string[]> {
       if (text.includes(host)) artifact.report(file, `external resource: mentions ${host}`);
     }
     if (/data:image\//i.test(text)) artifact.report(file, 'inline (data URI) image');
+    if (['.js', '.mjs'].includes(extension) && text.includes(ICON_NOTICE)) hasIconNotice = true;
     if (extension === '.css') {
       for (const reference of cssReferences(text)) artifact.checkResource(reference, file);
     }
@@ -197,6 +213,16 @@ export async function checkDist(distDir: string): Promise<string[]> {
     }
   }
   checkRoutes(artifact, documents);
+
+  if (!hasIconNotice) {
+    artifact.report('scripts', `no script keeps the "${ICON_NOTICE}" notice of the icons`);
+  }
+  for (const file of LICENCE_FILES) {
+    if (!artifact.has(file)) artifact.report(file, 'licence file is missing');
+    else if (!(await readFile(join(distDir, file), 'utf8')).trim()) {
+      artifact.report(file, 'licence file is empty');
+    }
+  }
 
   if (!artifact.has('app-ads.txt')) {
     artifact.report('app-ads.txt', 'file is missing');

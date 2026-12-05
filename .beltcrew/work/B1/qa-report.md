@@ -312,3 +312,208 @@ O S3 também mostra instalação, validação e build em cópia limpa nesse comm
 ### Falhas
 
 Nenhuma.
+
+## T6: Estrutura navegável e licenças OFL-1.1 (2026-12-04)
+
+**Veredito: T6 e licenças aprovadas pelo QA na parte automatizada e no artefato; nenhuma falha encontrada.** A conferência em navegador (C11) está **pendente**: o servidor de `preview` foi iniciado para o usuário e encerrado a pedido dele, sem resultados detalhados. Erro de hidratação ou falha de navegação nessa conferência reabre a T6.
+
+**Ambiente:** Linux 7.0.0-44-generic, Node v24.20.0, branch `feat/b1-base`, `HEAD` em `ae696e5`, T6 sem commit.
+
+### `npm run validate` executado pelo QA: saída real (sem os códigos de cor)
+
+```
+> typecheck
+> tsc --noEmit
+
+> lint
+> biome ci .
+Checked 80 files in 13ms. No fixes applied.
+
+> test
+> vitest run
+ RUN  v5.1.2
+ Test Files  15 passed (15)
+      Tests  521 passed (521)
+   Duration  3.94s
+EXIT 0
+```
+
+Antes e depois iguais: hash de `git status --porcelain --untracked-files=all` (`6120bd6e…`) e do conteúdo de todos os arquivos fora `node_modules/` e `.git/` (`af86474d…`). `git diff --check` sem erro.
+
+### Build real (C9)
+
+Executado pelo Conductor com aprovação do usuário, não pelo QA: saída 0, 5 páginas, `check-dist` aprovado. Conferência do QA sobre o `dist/`, só leitura: nenhum arquivo de `src/`, `scripts/`, `public/`, `index.html`, `vite.config.ts` ou `package.json` é mais novo que `dist/index.html`; os 4 textos de licença são idênticos a `public/licenses/` (`cmp`); o JS tem o comentário `@license Apache-2.0, full text at /licenses/apache-2.0.txt` (e 5 `@license React`); os 5 HTML têm `lang="pt-BR"`, `data-route` e `data-year="2026"`; `app-ads.txt` idêntico ao de `origin/main` (`bc65ab0`, referência local).
+
+### Cenários
+
+| ID | Situação | Meio | Evidência |
+| --- | --- | --- | --- |
+| S5 | ✅ coberto para as regras | automatizado (`scripts/check-dist.test.ts`, artefato em pasta temporária, **simulado**); artefato real no C9 | passa a reprovar endereço terminado em `#` (`/#` e `https://example.com/#`) e rota com `main` vazio ou ausente mesmo com header e footer; artefato com os 4 textos de licença é aceito |
+| S14 | ✅ coberto, **simulado** | automatizado (`src/layout/navigation.test.tsx`, HTML pré-renderizado em jsdom) | nas 5 saídas: marca para `/` e os 5 itens `/#…`; cada alvo existe uma vez na Home; sem botão, seletor ou `/en`. No `dist/` real os mesmos endereços e `id` aparecem (leitura do QA). Rolagem até a âncora e header fixo: S18, pendente |
+| S16 | ✅ coberto, **simulado** | automatizado (`navigation.test.tsx` e `src/hydration.test.tsx`, relógio controlado) | dois textos do footer; virada de ano, ano anterior no visitante, anos depois e mesmo ano, sem erro recuperável nem `console.error`; caso sem `data-year` prova que a divergência seria detectada. Hidratação no navegador: S18, pendente |
+| S17 | ✅ coberto | automatizado (`navigation.test.tsx`, `src/content/links.test.ts`, `check-dist.test.ts`) | os 3 endereços exatos em `links.ts`, único arquivo fonte que os escreve; regra sobre os links das 5 saídas, com pelo menos 7 por página e 8 casos negativos. As páginas ainda não renderizam e-mail nem perfis; nos 5 HTML do `dist/` não há `href` vazio, com `#` final ou caminho legal. Abrir os destinos: B2 e M1 |
+| S28 (parte da T6) | ✅ coberto na parte da T6 | automatizado (dicionário marcado, `head.test.ts`), **simulado** (jsdom) | nenhum texto na tela, em atributos de texto ou no `<head>` fora do dicionário nas 5 rotas, com caso negativo; título, descrição, canônico, `noindex` e escape testados. No `dist/`: canônico em 4 páginas, `404` com `noindex` e sem canônico, nenhuma saída em `/en/`. Menu (T7) e botão de tema (T8): pendentes |
+| S30 (parte da T6) | ✅ coberto na parte da T6; tema ⏳ (T8) | automatizado e leitura do `dist/` contra `origin/main` | `index.html` de `origin/main` tem `sobre`, `trajetoria` e `contato`; os três existem na Home do `dist/`; título e descrição iguais; `app-ads.txt` idêntico. Troca sobre o site publicado, com cache: M1 |
+| S33 | ✅ continua passando, **simulado** | automatizado (`hydration.test.tsx`) | 5 rotas e a `404` em `/`, `/apps/com-deus/` e endereço profundo, sem erro; nós entregues reaproveitados. Tema claro salvo depende da T8; confirmação no build: S18 |
+| Licenças OFL-1.1 | ✅ coberto | automatizado (`src/styles/font-licences.test.ts`) e **real** (artefato do C9) | os 3 textos iguais, byte a byte, ao `LICENSE` dos pacotes 5.3.0 instalados (`cmp`; blobs `a1986906…`, `3c49f41b…`, `d0a53ffa…`), com os avisos de direitos autorais; apontados em `THIRD-PARTY-NOTICES.md`; presentes e idênticos em `dist/licenses/`. Endereços no site publicado: só no M1 |
+| Licença Apache 2.0 e `@license` (pendência da T5) | ✅ coberto | **real** (artefato do C9) | `dist/licenses/apache-2.0.txt` idêntico; comentário no JS gerado. Fecha a pendência da T5 |
+
+### Limites e observações (não reprovam)
+
+- O `check-dist` não exige os textos de licença nem o `@license` no JS: os testes provam que os arquivos são aceitos e que `public/` está correto, mas a perda no artefato só seria vista por conferência manual como a deste C9.
+- Header: `--size-header` (4rem; 7rem até 760px) é uma altura suposta; o header usa `min-height` e quebra linha. O jsdom não calcula layout: título de âncora escondido sob o header, quebra em 320px, em 761px e com fonte a 200% não foram verificados (S12, S18, S40).
+- `.claude/agent-memory/beltcrew-tech-lead/` aparece como não rastreado; conferir antes de um commit (ficou fora do anterior).
+
+### Cenários de navegador: ⏳ pendentes (usuário)
+
+S12, S18, S19, S25, S39 e S40, além de S6, S10, S13, S27 e S36, seguem para a T9. Nenhum resultado foi informado; nada aqui é considerado observado.
+
+### Roteiro manual: conferência da T6 no `preview` (C11, pede nova aprovação para iniciar)
+
+Registrar navegador e versão. Usar o build do C9; encerrar o servidor ao fim.
+
+▶️ 1. Abrir a Home no endereço do `preview`, com o console aberto, e recarregar.
+   - a. Esperado: header com "LT / engenharia" e 5 itens, 5 seções só com título, footer com os dois textos e o ano atual; nenhum erro no console, inclusive de hidratação.
+⏳ 2. Reduzir a altura da janela e clicar em cada item do header (S18).
+   - a. Esperado: o título da seção fica visível logo abaixo do header, que permanece fixo.
+⏳ 3. Digitar `/apps/com-deus/`, `/apps/movimentos-de-amor/` e `/apps/glicemia-facil/` e recarregar cada um (S19).
+   - a. Esperado: nome do app, mesmo layout, console sem erros. Clicar em "Trajetória" leva à Home na seção. Testar um deles sem a barra final e anotar o que acontece.
+⏳ 4. Abrir `/nao-existe` e `/a/b/c` (S19).
+   - a. Esperado: "Página não encontrada" com estilos e o botão de volta à Home funcionando. O aviso de status 404 do próprio documento é esperado; anotar qualquer outro erro.
+⏳ 5. Na Home recarregada, usar só o teclado: `Tab` e `Enter` (S25).
+   - a. Esperado: "Pular para o conteúdo" aparece primeiro, depois marca e 5 itens, sempre com foco visível; `Enter` no primeiro leva ao conteúdo.
+⏳ 6. No modo responsivo, testar 320, 360, 760, 761 e 1280px (S12).
+   - a. Esperado: sem rolagem horizontal nem sobreposição; repetir o passo 2 em 320px.
+⏳ 7. Configurar a fonte padrão do navegador em 200% e ver 360 e 1280px (S40).
+   - a. Esperado: nenhum texto cortado ou sobreposto; título de âncora ainda visível.
+⏳ 8. Ler todas as rotas (S39).
+   - a. Esperado: nenhum dado fictício ou afirmação não confirmada; confirmar os textos "Pular para o conteúdo", "Navegação principal" (nome para leitor de tela) e os títulos das seções.
+
+Os temas claro, o menu do celular e o botão de tema ainda não existem (T7 e T8); as partes correspondentes ficam para a T9.
+
+### Falhas
+
+Nenhuma.
+
+## T7: Menu do celular, favicon e `check-dist` com licenças (2026-12-04)
+
+**Veredito: T7 e os dois acréscimos aprovados pelo QA na parte automatizada e no artefato; nenhuma falha encontrada.** O comportamento em navegador está **pendente**: o C11 está no ar para o usuário, que até agora informou só que as seções têm apenas títulos e que não há botão de tema (os dois esperados nesta fase). Nada além disso é considerado observado.
+
+**Ambiente:** Linux 7.0.0-44-generic, Node v24.20.0, branch `feat/b1-base`, `HEAD` em `ae696e5`, T6 e T7 sem commit.
+
+### `npm run validate` executado pelo QA: saída real (sem os códigos de cor)
+
+```
+> typecheck
+> tsc --noEmit
+
+> lint
+> biome ci .
+Checked 85 files in 15ms. No fixes applied.
+
+> test
+> vitest run
+ RUN  v5.1.2
+ Test Files  17 passed (17)
+      Tests  571 passed (571)
+   Duration  4.90s
+EXIT 0
+```
+
+Antes e depois iguais: hash de `git status --porcelain --untracked-files=all` (`37457175`) e do conteúdo de todos os arquivos fora `node_modules/` e `.git/` (`9c6caf55`). `git diff --check` sem erro. Execução dirigida (`menu`, `navigation`, `check-dist`, `favicon`, `hydration`): 5 arquivos, 156 testes passando.
+
+### Build real (C9) e `preview` (C11)
+
+C9 executado pelo Conductor com aprovação do usuário, não pelo QA: saída 0 e `check-dist` aprovado. Conferência do QA, só leitura, sobre o `dist/`: nenhum arquivo de `src/`, `scripts/`, `public/`, `index.html`, `vite.config.ts` ou `package.json` mais novo que `dist/index.html`; `favicon.svg` idêntico a `public/` e ligado nos 5 HTML; 4 licenças idênticas (`cmp`); `@license Apache-2.0` no JS; `app-ads.txt` idêntico ao de `origin/main` (`bc65ab0`, referência local); os 5 HTML têm `lang="pt-BR"`, 5 links `/#…`, nenhum `<button>`, nenhum `data-menu` e um único script (módulo externo); o CSS gerado contém as regras que escondem a lista só com `data-menu=closed`, mostram o botão e ajustam `--size-header`.
+
+Requisições `GET` do QA ao `preview` já aberto em `localhost:4173` (**real** quanto ao servidor local; não é navegador; servidor não iniciado nem encerrado pelo QA):
+
+| Endereço | Resposta |
+| --- | --- |
+| `/` | 200, idêntico a `dist/index.html` |
+| `/favicon.svg` | 200 `image/svg+xml`, idêntico a `public/favicon.svg` |
+| `/apps/com-deus/` | 200 |
+| `/apps/com-deus` (sem barra) | 404 com o corpo de 1954 bytes, o tamanho da `404.html` (já previsto na T2; o GitHub Pages pode diferir, conferir no M1) |
+| `/nao-existe`, `/a/b/c` | 404, 1954 bytes |
+| `/licenses/apache-2.0.txt`, `/licenses/ofl-1.1-poppins.txt`, `/app-ads.txt` | 200 |
+
+### Cenários
+
+| ID | Situação | Meio | Evidência |
+| --- | --- | --- | --- |
+| S15 | ✅ coberto no comportamento, **simulado**; toque em aparelho real ⏳ (M1) | automatizado (`src/layout/menu.test.tsx`, jsdom + `user-event`) | abre e fecha por clique, Enter e espaço; `aria-expanded` e `aria-controls`; fechado, nenhum item no foco; aberto, itens logo após o botão; Esc devolve o foco ao botão e não o tira de outro lugar; escolher item fecha e leva o foco à seção (ou ao botão, em outra página); tecla modificadora mantém aberto; fecha quando o foco sai, em `popstate`, em `pageshow` persistido e ao passar de 760px. Limite: as regras `display` do CSS são aplicadas à mão pelo teste, e `matchMedia`, `popstate` e `pageshow` são disparados artificialmente |
+| S28 (extensão) | ✅ coberto até a T7, **simulado**; botão de tema ⏳ (T8) | automatizado (`navigation.test.tsx`, dicionário marcado) | 5 rotas com o menu aberto sem texto nem atributo de texto fora do dicionário. O `<title>LT</title>` do `favicon.svg` está no arquivo de imagem, fora do dicionário e do texto das páginas |
+| S5 (extensão) | ✅ coberto: regras **simuladas**, artefato **real** | automatizado (`scripts/check-dist.test.ts`, pasta temporária) e C9 | cada um dos 4 textos ausente reprova; cada um vazio reprova; JS sem `@license Apache-2.0` reprova, inclusive com outros avisos ou com o aviso só no HTML; favicon ausente reprova; a lista exigida é igual ao conteúdo de `public/licenses/`. Limites: o `check-dist` confere presença e conteúdo não vazio, não o texto (a igualdade foi conferida por `cmp`); a ligação do favicon nas páginas é garantida pelo teste, não pelo `check-dist` |
+| Favicon (decisão do usuário) | ✅ arquivo e ligação; aparência ⏳ usuário | automatizado (`src/styles/favicon.test.ts`) e **real** (artefato e `preview`) | SVG só com formas, cores iguais a `--color-accent` e `--color-surface` do tema escuro; servido com tipo correto. A conferência visual na aba, pedida na decisão, não foi informada |
+| S33, S14, S16 | ✅ continuam passando, **simulados** | automatizado | hidratação das 5 rotas sem erro; o botão só aparece após a hidratação, sem erro recuperável. Console no build real: ⏳ (S18) |
+| S20 | ⏳ pendente | manual | preparo **simulado** e leitura do `dist/`: sem botão, 5 itens entregues |
+| S25 | ⏳ pendente | manual | preparo **simulado** (ordem de foco, pular para o conteúdo); foco visível só em navegador; tema claro depende da T8 |
+| S32 | ⏳ pendente | manual | preparo igual ao S20; parte "com tema claro salvo" depende da T8 |
+| S34 | ⏳ pendente | manual | preparo **simulado** (760px, histórico) e por leitura do CSS (rolagem da lista em tela baixa, altura do header para âncoras). jsdom não calcula layout |
+
+S6, S10, S12, S13, S18, S19, S27, S36, S39 e S40 seguem pendentes. O texto novo "Menu" entra no S39.
+
+### Observações por leitura do código (não testadas, não reprovam)
+
+- Com script atrasado no celular: se o foco já estiver em um item quando o script rodar, a lista passa a fechada e o item some. Observar no passo de rede lenta do S32.
+- Menu aberto fecha quando o foco vai para outro elemento; um toque em área não focável, em navegador que não foca botões ao toque, pode não fechá-lo. O AC14 não pede fechar por toque fora.
+- Ao mudar a largura de computador para celular (ou o contrário) com o foco em um item ou no botão que passa a ficar escondido, o foco pode se perder. Observar no S34.
+- `.claude/agent-memory/beltcrew-tech-lead/` continua não rastreado; conferir antes de um commit.
+- Diferenças visuais em relação ao mockup (ponto de parada 6, em `tasks.md`) aguardam o OK do usuário.
+
+### Roteiros manuais (usuário): ⏳ pendentes
+
+Usar o `preview` já aberto em `http://localhost:4173` (build do C9). Registrar navegador e versão. Se o servidor tiver sido encerrado, iniciar outro pede nova aprovação. Largura de celular emulada é evidência **simulada**.
+
+**S20: sem JavaScript**
+
+▶️ 1. Nas ferramentas do navegador, desativar o JavaScript e recarregar `/`.
+   - a. Esperado: tema escuro; header com marca e os 5 itens visíveis; nenhum botão de menu ou de tema; footer com os dois textos.
+⏳ 2. No modo responsivo, em 320 e 360px, repetir em `/`, nas 3 rotas `/apps/.../` (com barra final) e em `/nao-existe`.
+   - a. Esperado: navegação abaixo da marca, 5 itens visíveis, sem rolagem horizontal; conteúdo principal presente.
+⏳ 3. Em 360px, com a janela baixa o bastante para haver rolagem, tocar em cada item.
+   - a. Esperado: leva à seção na Home e o título não fica escondido sob o header.
+⏳ 4. Reativar o JavaScript.
+
+**S25: só teclado**
+
+▶️ 1. Em largura de computador, recarregar `/` e usar só `Tab`, `Shift+Tab`, `Enter`, espaço e `Esc`.
+   - a. Esperado: "Pular para o conteúdo" primeiro, depois marca e 5 itens, sempre com foco visível; `Enter` no primeiro leva ao conteúdo.
+⏳ 2. Em 360px, recarregar; `Tab` até o botão de menu.
+   - a. Esperado: ordem pular, marca, botão; com o menu fechado nenhum item recebe foco.
+⏳ 3. Abrir com `Enter`, fechar com espaço; abrir, avançar até "Apps" e apertar `Esc`.
+   - a. Esperado: menu fecha e o foco visível volta ao botão.
+⏳ 4. Abrir e escolher "Trajetória" com `Enter`; apertar `Tab`.
+   - a. Esperado: menu fecha, a página vai à seção e o foco segue a partir dela. Anotar se o contorno em volta da seção incomoda.
+⏳ 5. Em `/nao-existe`, percorrer header, botão da página e footer.
+   - a. Esperado: foco sempre visível. Com o menu aberto, ao sair dele pelo `Tab` ele fecha sem encobrir o elemento focado.
+⏳ 6. Repetir no tema claro quando a T8 existir (T9).
+
+**S32: script bloqueado, ausente ou lento**
+
+▶️ 1. Com JavaScript ativado, bloquear a requisição `/assets/index-*.js` nas ferramentas do navegador, ir a 360px e recarregar `/`.
+   - a. Esperado: 5 itens visíveis e utilizáveis, nenhum botão de menu; conteúdo presente.
+⏳ 2. Tocar nos itens e abrir uma rota de app.
+   - a. Esperado: navegação funciona.
+⏳ 3. Remover o bloqueio, limitar a rede (por exemplo "3G lenta"), desativar o cache e recarregar; tocar ou focar um item antes de o script chegar.
+   - a. Esperado: antes do script, navegação visível; depois, aparece o botão e ele abre o menu. Anotar o salto do conteúdo e perda de foco.
+⏳ 4. Desfazer o bloqueio e o limite de rede. Repetir com tema claro salvo quando a T8 existir (T9).
+
+**S34: limites do menu e do header fixo**
+
+▶️ 1. No modo responsivo, em 760px, abrir o menu e mudar para 761px; voltar a 760px.
+   - a. Esperado: em 761px os 5 itens ficam em linha, sem botão; de volta a 760px o menu está fechado.
+⏳ 2. Em 360px, de uma rota de app, abrir o menu, escolher "Contato" e usar o botão Voltar e depois Avançar.
+   - a. Esperado: menu fechado nas duas páginas e botão funcionando.
+⏳ 3. Repetir o passo 2 partindo da Home (item e depois Voltar).
+   - a. Esperado: o mesmo.
+⏳ 4. Tela baixa: 740 x 320px (celular deitado). Abrir o menu e rolar a lista.
+   - a. Esperado: todos os 5 itens alcançáveis.
+⏳ 5. Em 320, 360, 760 e 1280px, com a janela baixa, escolher cada item.
+   - a. Esperado: título da seção visível abaixo do header, nunca escondido.
+
+**Complemento do C11 (T6 e T7):** console sem erros ao recarregar cada rota (S18), roteiro da T6 acima e favicon "LT" visível na aba.
+
+### Falhas
+
+Nenhuma.

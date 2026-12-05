@@ -21,7 +21,7 @@ export function fillTemplate(template: string, page: RenderedPage): string {
   const markers: [string, string][] = [
     ['<html lang="pt-BR">', `<html lang="${page.lang}">`],
     ['<!--app-head-->', page.head],
-    ['data-route=""', `data-route="${page.routeId}"`],
+    ['data-route=""', `data-route="${page.routeId}" data-year="${page.year}"`],
     // Last, so that rendered content is never searched for markers.
     ['<!--app-html-->', page.html],
   ];

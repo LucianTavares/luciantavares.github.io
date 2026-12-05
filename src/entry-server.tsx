@@ -8,13 +8,16 @@ import type { Route } from './routes.ts';
 export type RenderedPage = {
   lang: string;
   routeId: string;
+  /** Year written in the page, repeated by the browser while hydrating. */
+  year: number;
   head: string;
   html: string;
 };
 
 export async function render(route: Route): Promise<RenderedPage> {
   const errors: unknown[] = [];
-  const { prelude } = await prerenderToNodeStream(createPage(route), {
+  const year = new Date().getFullYear();
+  const { prelude } = await prerenderToNodeStream(createPage(route, year), {
     onError: (error) => {
       errors.push(error);
     },
@@ -27,6 +30,7 @@ export async function render(route: Route): Promise<RenderedPage> {
   return {
     lang: route.lang,
     routeId: route.id,
+    year,
     head: renderHead(route, getContent(route.lang)),
     html,
   };

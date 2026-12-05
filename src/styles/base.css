@@ -6,6 +6,11 @@
   box-sizing: border-box;
 }
 
+/* Anchors and focused elements stop below the fixed header. */
+html {
+  scroll-padding-top: var(--size-header);
+}
+
 body {
   margin: 0;
   background-color: var(--color-surface);

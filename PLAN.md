@@ -8,7 +8,7 @@ Peso do B1 aprovado em 2026-12-04; pesos de B2 a B5 conforme proposta da `story.
 
 | Bloco | Peso | Crédito | Situação |
 | --- | --- | --- | --- |
-| B1 Base | 25 | 0 | em andamento (5 de 9 tarefas aprovadas) |
+| B1 Base | 25 | 0 | em andamento (7 de 9 tarefas aprovadas) |
 | B2 Home | 25 | 0 | não iniciado |
 | B3 Páginas dos apps e M1 | 22 | 0 | não iniciado |
 | B4 PT-BR/EN | 15 | 0 | não iniciado |
@@ -19,11 +19,11 @@ Peso do B1 aprovado em 2026-12-04; pesos de B2 a B5 conforme proposta da `story.
 
 ### Bloco B1 — Base do novo portfólio
 
-- Mudou: T1 a T5 aprovadas em `feat/b1-base`; T1 a T4 no commit `0a748c0` (PR #2 para `redesign`), T5 (componentes, ícones e licença Apache 2.0) ainda sem commit; o site no ar não mudou. Detalhes em `.beltcrew/work/B1/tasks.md`.
-- Validação (2026-12-04): `validate` ok na revisão da T5 (442 testes); CI #1 verde em `0a748c0` (S3); S7 coberto: sem deploy, `origin/main` em `bc65ab0`, Pages `legacy` em `main` `/`.
-- Pendências: licença e `@license` no build (T6); navegador e roteiro manual na T9; contraste no ADR 004; texto da OFL das fontes no site (decisão do usuário); desvio `mkdir -p` da T2 registrado.
-- Para o B3: `design/apps/` já tem 3 ícones e 5 capturas do Glicemia Fácil em baixa resolução; faltam capturas dos outros 2 apps; `story.md` e `block.md` ainda dizem que não há ícones nem prints.
-- Próximo passo: T6 (estrutura navegável), com C9 e C11 ao fim (C10 opcional); nada vai para `main` no B1.
+- Mudou: T1 a T7 aprovadas em `feat/b1-base` (T1 a T5 até `ae696e5`, PR #2 para `redesign`; T6 e T7 sem commit, com menu do celular, favicon "LT" e licenças exigidas no artefato); o site no ar não mudou. Detalhes em `.beltcrew/work/B1/tasks.md`.
+- Validação (2026-12-04): `validate` ok (571 testes) e build real ok; CI verde só até `ae696e5`.
+- Pendências do usuário: OK das 4 diferenças visuais do menu em relação ao mockup (ponto de parada 6) e olhar no `preview` (C11, com o favicon); recusa ou falha reabre a tarefa. Navegador e roteiro na T9; desvio `mkdir -p` da T2.
+- Para o B3: `design/apps/` tem 3 ícones e 5 capturas do Glicemia Fácil em baixa resolução; faltam capturas dos outros 2 apps; definir quais apps levam aviso de saúde.
+- Próximo passo: T8 (tema), após a resposta sobre o menu, com C9 e C11 ao fim (C10 opcional); nada vai para `main` no B1.
 
 | Tarefa | Situação | Data | Validação |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Peso do B1 aprovado em 2026-12-04; pesos de B2 a B5 conforme proposta da `story.
 | T3 CI, publicação preparada e guia | concluída (aprovada) | 2026-12-04 | `validate` ok; CI #1 verde; S3, S7 cobertos (deploy só no M1); S8 pendente |
 | T4 Tokens, fontes e base visual | concluída (aprovada) | 2026-12-04 | `validate` e build ok; S11 coberto; S27 parcial; navegador pendente |
 | T5 Componentes e ícones | concluída (aprovada) | 2026-12-04 | `validate` ok (442); S9 simulado; S11 estendido; licença no build pendente |
-| T6 Estrutura navegável | a fazer (pronta) | | |
-| T7 Menu do celular | a fazer | | |
-| T8 Tema claro e escuro | a fazer | | |
+| T6 Estrutura navegável | concluída (aprovada) | 2026-12-04 | `validate` (521) e build ok; S14, S16 simulados; S17 coberto; S28, S30 parciais; C11 sem resultado |
+| T7 Menu do celular | concluída (aprovada; OK visual e C11 do usuário pendentes) | 2026-12-04 | `validate` (571) e build ok; S15 simulado; S5, S28 estendidos |
+| T8 Tema claro e escuro | a fazer (próxima; aguarda a resposta sobre o menu) | | |
 | T9 Prova final | a fazer | | |

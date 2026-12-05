@@ -1,0 +1,21 @@
+/* Out of sight until it receives the keyboard focus. */
+.skip {
+  position: absolute;
+  top: var(--space-gutter-sm);
+  left: var(--space-gutter-sm);
+  z-index: 20;
+  padding: var(--space-gutter-sm) var(--space-gutter-md);
+  border-radius: var(--radius-default);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* Repeats the colour to win over the global link colour. */
+.skip:hover {
+  color: var(--color-on-primary);
+}

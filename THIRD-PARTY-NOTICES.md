@@ -8,4 +8,12 @@
 - **Ícones:** `arrow_back`, `arrow_outward`, `close`, `dark_mode`, `favorite`, `info`, `light_mode`, `menu`, `menu_book`, `monitoring`, `picture_as_pdf`, `shop`.
 - **Alterações:** o desenho (atributo `d`) foi copiado sem mudança para `src/components/icon-paths.ts`; o elemento `<svg>` é montado pelo componente `Icon`, com tamanho e cor do texto ao redor.
 
-As fontes são distribuídas pelos pacotes Fontsource, sob a licença OFL-1.1, incluída em cada pacote.
+## Fontes
+
+Distribuídas pelos pacotes Fontsource 5.3.0 e entregues pelo próprio site, sob a SIL Open Font License, Version 1.1 (OFL-1.1). Cada texto abaixo é a cópia sem alterações do arquivo `LICENSE` do pacote instalado, com o aviso de direitos autorais da fonte, e é publicado junto com o site.
+
+| Fonte | Pacote | Texto no projeto | Endereço no site |
+| --- | --- | --- | --- |
+| Playfair | `@fontsource-variable/playfair` | [`public/licenses/ofl-1.1-playfair.txt`](public/licenses/ofl-1.1-playfair.txt) | `/licenses/ofl-1.1-playfair.txt` |
+| Poppins | `@fontsource/poppins` | [`public/licenses/ofl-1.1-poppins.txt`](public/licenses/ofl-1.1-poppins.txt) | `/licenses/ofl-1.1-poppins.txt` |
+| Red Hat Mono | `@fontsource-variable/red-hat-mono` | [`public/licenses/ofl-1.1-red-hat-mono.txt`](public/licenses/ofl-1.1-red-hat-mono.txt) | `/licenses/ofl-1.1-red-hat-mono.txt` |
