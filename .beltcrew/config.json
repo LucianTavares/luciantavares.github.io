@@ -1,0 +1,18 @@
+{
+  "beltcrewVersion": "0.2.0",
+  "language": "pt-BR",
+  "codeLanguage": "English",
+  "profiles": ["generic"],
+  "commands": {
+    "test": "none",
+    "typecheck": "none",
+    "lint": "none",
+    "validate": "none"
+  },
+  "planFile": "PLAN.md",
+  "historyFile": "docs/history.md",
+  "templatesDir": ".beltcrew/templates",
+  "validateBeforePush": true,
+  "blockScriptEdits": true,
+  "protectSecrets": true
+}
