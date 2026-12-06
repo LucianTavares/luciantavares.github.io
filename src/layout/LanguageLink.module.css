@@ -1,0 +1,24 @@
+/* A square control, the same size as the buttons beside it. */
+.link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border: var(--border-width) solid var(--color-outline-variant);
+  border-radius: var(--radius-default);
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  font-family: var(--font-mono);
+  font-size: var(--type-label-md-size);
+  font-weight: var(--type-label-md-weight);
+  letter-spacing: var(--type-label-md-tracking);
+  text-decoration: none;
+}
+
+/* Repeats the colour to win over the global link colour. */
+.link:hover {
+  border-color: var(--color-accent);
+  color: var(--color-on-surface);
+}

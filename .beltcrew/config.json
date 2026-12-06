@@ -4,15 +4,27 @@
   "codeLanguage": "English",
   "profiles": ["generic"],
   "commands": {
-    "test": "none",
-    "typecheck": "none",
-    "lint": "none",
-    "validate": "none"
+    "test": "npm run test",
+    "typecheck": "npm run typecheck",
+    "lint": "npm run lint",
+    "validate": "npm run validate"
   },
   "planFile": "PLAN.md",
   "historyFile": "docs/history.md",
   "templatesDir": ".beltcrew/templates",
   "validateBeforePush": true,
-  "blockScriptEdits": true,
-  "protectSecrets": true
+  "blockScriptEdits": false,
+  "protectSecrets": true,
+  "costPreset": "balanced",
+  "models": {
+    "product-owner": "sonnet",
+    "architect": "inherit",
+    "tech-lead": "inherit",
+    "developer": "inherit",
+    "qa": "haiku"
+  },
+  "escalation": {
+    "model": "opus",
+    "afterFailedChecks": 2
+  }
 }

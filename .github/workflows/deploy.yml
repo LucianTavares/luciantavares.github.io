@@ -1,4 +1,5 @@
-# Temporary: publishes the current static site through GitHub Actions (ADR 002).
+# Publishes dist/ to GitHub Pages (ADR 002).
+# Must not reach main before milestone M1: see docs/publicacao-e-rollback.md.
 name: Deploy
 
 on:
@@ -9,23 +10,33 @@ on:
 permissions:
   contents: read
 
+# One publication at a time; a publication in progress is never cancelled.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
   build:
+    name: Validate and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: mkdir _site && cp index.html app-ads.txt _site/
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run validate
+      - run: npm run build
+      # Only the build output is published. Hidden files stay excluded (action default).
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: dist
 
   deploy:
+    name: Publish to GitHub Pages
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

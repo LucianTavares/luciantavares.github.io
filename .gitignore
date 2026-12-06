@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Generated output
+dist/
+.ssr/
+
+# Logs
+npm-debug.log*
+
+# Local environment files
+.env
+.env.*

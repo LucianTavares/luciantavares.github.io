@@ -1,0 +1,12 @@
+/* One icon at a time: the sun leads to the light theme, the moon back to the dark one. */
+.toDark {
+  display: none;
+}
+
+:root[data-theme="light"] .toLight {
+  display: none;
+}
+
+:root[data-theme="light"] .toDark {
+  display: inline;
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- "LT" monogram, drawn as shapes so that it depends on no font. Colours of the dark theme. -->
+  <title>LT</title>
+  <rect width="32" height="32" rx="6" fill="#1a120e"/>
+  <path fill="#d97745" d="M5.5 8h4v12.5h5V24h-9zM15.5 8h11v3.5H23V24h-4V11.5h-3.5z"/>
+</svg>

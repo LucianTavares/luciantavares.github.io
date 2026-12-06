@@ -1,6 +1,0 @@
-# Keeps project management files out of the published GitHub Pages site.
-exclude:
-  - AGENTS.md
-  - CLAUDE.md
-  - PLAN.md
-  - docs/
