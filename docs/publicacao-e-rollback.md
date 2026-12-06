@@ -1,8 +1,8 @@
 # Guia de publicação e volta atrás
 
-Como publicar o novo site pela primeira vez (marco M1, ao fechar o B3), como saber se está saudável e como voltar. Base: [ADR 002](architecture/decisions/002-publicacao-branches-e-rollback.md).
+Como publicar o novo site pela primeira vez, como saber se está saudável e como voltar. Base: [ADR 002](architecture/decisions/002-publicacao-branches-e-rollback.md).
 
-> **Situação em 2026-12-04:** nada disto foi executado. O `deploy.yml` nunca foi acionado, o `deploy.yml` de passagem ainda não existe e **o rollback não foi exercitado**. Só o M1 prova este guia.
+> **Situação em 2026-12-05:** o redesign inteiro (B1 a B5) está pronto localmente, então a primeira publicação (o "M1" abaixo) já leva também o inglês e o SEO. Nada disto foi executado: o `deploy.yml` nunca foi acionado, o `deploy.yml` de passagem ainda não existe e **o rollback não foi exercitado**. A publicação (merge em `main` e configuração do Pages) exige confirmação do usuário.
 
 ## Quem faz o quê
 
@@ -111,13 +111,18 @@ Não há analytics nem logs de acesso, e erros no navegador dos visitantes não 
 
 | Conferir | Esperado |
 | --- | --- |
-| `/` | Home nova, com estilos e fontes |
-| `/apps/com-deus/`, `/apps/movimentos-de-amor/`, `/apps/glicemia-facil/` | abrem direto pelo endereço e continuam iguais ao recarregar |
-| um endereço inexistente, por exemplo `/nao-existe/outro` | página "não encontrado", com estilos e volta à Home |
+| `/` e `/en/` | Home nova em português e em inglês, com estilos e fontes |
+| `/apps/com-deus/`, `/apps/movimentos-de-amor/`, `/apps/glicemia-facil/` e os mesmos caminhos sob `/en/` | abrem direto pelo endereço e continuam iguais ao recarregar, com ícone, capturas e links de privacidade |
+| um endereço sem a barra final, por exemplo `/apps/com-deus` | o Pages redireciona para o endereço com barra (o `preview` local não faz isso) |
+| um endereço inexistente, por exemplo `/nao-existe/outro` | página "não encontrado", com estilos, volta à Home e link para `/en/` |
+| botão `EN` / `PT` no topo | leva à mesma página no outro idioma |
+| `/sitemap.xml` | lista as 8 páginas (4 em português e 4 em inglês) |
+| `/robots.txt` | libera o site e aponta para o sitemap |
+| `/og/home.png`, `/og/com-deus.png`, `/og/movimentos-de-amor.png`, `/og/glicemia-facil.png` | imagens de compartilhamento abrem; conferir a prévia colando o endereço no LinkedIn |
 | `/app-ads.txt` | exatamente `google.com, pub-9377610551433063, DIRECT, f08c47fec0942fa0` (58 bytes, sem quebra de linha no final) |
 | `/com-deus-legal/`, `/movimentos-de-amor-legal/`, `/glicemia-facil-legal/` | respondem como antes (vêm de outros repositórios; este fluxo não as altera) |
 | botão de tema | alterna e a escolha permanece |
-| links de e-mail, LinkedIn e GitHub | abrem os destinos certos |
+| links de e-mail, LinkedIn, GitHub, BeltCrew e Google Play | abrem os destinos certos |
 
 ## Volta atrás (rollback)
 
@@ -134,7 +139,7 @@ Não há analytics nem logs de acesso, e erros no navegador dos visitantes não 
 
 Depois de reverter o merge do M1, um novo merge de `redesign` não traz de volta o que foi revertido: é preciso **reverter o revert** antes. Faça isso em uma branch, junto com a correção, e leve a `main` por PR com merge commit.
 
-Depois de qualquer volta, repita a verificação de saúde (com o site antigo, compare com a referência anotada antes do M1; páginas de app e "não encontrado" novos deixam de existir).
+Depois de qualquer volta, repita a verificação de saúde (com o site antigo, compare com a referência anotada antes do M1; páginas de app, páginas em `/en/`, sitemap, `robots.txt`, imagens de compartilhamento e "não encontrado" novos deixam de existir). O único dado que o novo site grava no navegador é a escolha de tema (`lt-theme`), que o site antigo ignora. Buscadores podem manter por algum tempo endereços que deixaram de existir.
 
 ## Versões das ações
 

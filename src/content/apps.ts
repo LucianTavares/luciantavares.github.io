@@ -6,13 +6,28 @@ export type AppId = (typeof appIds)[number];
 export type AppData = {
   /** Name of the colour token of the app (ADR 004). */
   accentToken: `--color-app-${AppId}`;
-  /** Optional fields stay absent until confirmed by the owner of the site (ADR 003). */
-  healthRelated?: boolean;
-  playStoreUrl?: string;
+  /** Health apps carry a notice that they do not replace medical guidance. */
+  healthRelated: boolean;
+  playStoreUrl: string;
 };
 
+const playStore = (packageName: string) =>
+  `https://play.google.com/store/apps/details?id=${packageName}`;
+
 export const appData: Record<AppId, AppData> = {
-  'com-deus': { accentToken: '--color-app-com-deus' },
-  'movimentos-de-amor': { accentToken: '--color-app-movimentos-de-amor' },
-  'glicemia-facil': { accentToken: '--color-app-glicemia-facil' },
+  'com-deus': {
+    accentToken: '--color-app-com-deus',
+    healthRelated: false,
+    playStoreUrl: playStore('com.comdeus.app'),
+  },
+  'movimentos-de-amor': {
+    accentToken: '--color-app-movimentos-de-amor',
+    healthRelated: true,
+    playStoreUrl: playStore('com.movimentosdeamor.app'),
+  },
+  'glicemia-facil': {
+    accentToken: '--color-app-glicemia-facil',
+    healthRelated: true,
+    playStoreUrl: playStore('com.glicemiafacil.app'),
+  },
 };

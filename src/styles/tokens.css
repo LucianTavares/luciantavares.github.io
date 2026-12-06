@@ -206,7 +206,8 @@
   }
 
   /* With the script the navigation is behind the menu button: brand and button on one row. */
-  :root:has([data-menu]) {
+  :root:has([data-menu]),
+  :root[data-nav="pending"] {
     --size-header: 4rem;
   }
 }

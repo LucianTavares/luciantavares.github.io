@@ -81,7 +81,8 @@ describe('hydration of pre-rendered pages', () => {
       expect(consoleError).not.toHaveBeenCalled();
       expect(element.querySelector('h1')).toBe(delivered);
       expect(document.documentElement.dataset.theme).toBe('light');
-      expect(element.querySelector('button[aria-label="Ativar tema escuro"]')).not.toBeNull();
+      const { themeLabels } = getContent(route.lang);
+      expect(element.querySelector(`button[aria-label="${themeLabels.dark}"]`)).not.toBeNull();
     },
   );
 
@@ -106,16 +107,16 @@ describe('hydration of pre-rendered pages', () => {
     vi.setSystemTime(built);
     const page = await render(routes[0] as Route);
     const element = container(page.routeId, page.html, page.year);
-    expect(element.querySelector('footer')?.textContent).toContain(`© ${built.getFullYear()} `);
+    // The footer of the page, not the ones of the cards.
+    const footer = () => element.querySelector(':scope > footer')?.textContent;
+    expect(footer()).toContain(`© ${built.getFullYear()} `);
     vi.setSystemTime(opened);
 
     const { recoverable, consoleError } = await hydrate(element);
 
     expect(recoverable).not.toHaveBeenCalled();
     expect(consoleError).not.toHaveBeenCalled();
-    expect(element.querySelector('footer')?.textContent).toContain(
-      `© ${opened.getFullYear()} Lucian Tavares`,
-    );
+    expect(footer()).toContain(`© ${opened.getFullYear()} Lucian Tavares`);
   });
 
   it('diverges when the year of the build is not repeated, proving the attribute matters', async () => {
@@ -136,6 +137,18 @@ describe('hydration of pre-rendered pages', () => {
     expect(element.textContent).toBe('delivered');
   });
 
+  it('resolves an English address in development, declaring its language', async () => {
+    const element = container('', '<!--app-html-->');
+
+    await act(async () => {
+      root = mount(element, '/en/');
+    });
+
+    expect(element.querySelector('h1')?.textContent).toBe(getContent('en').home.heading);
+    expect(document.documentElement.lang).toBe('en');
+    document.documentElement.lang = '';
+  });
+
   it('resolves the route from the address when the page was not pre-rendered', async () => {
     const element = container('', '<!--app-html-->');
 
@@ -144,7 +157,7 @@ describe('hydration of pre-rendered pages', () => {
     });
 
     expect(element.querySelector('h1')?.textContent).toBe('Movimentos de Amor');
-    expect(document.title).toBe('Movimentos de Amor | Lucian Tavares');
+    expect(document.title).toBe(getContent('pt-BR').apps['movimentos-de-amor'].title);
     expect(document.documentElement.lang).toBe('pt-BR');
   });
 });

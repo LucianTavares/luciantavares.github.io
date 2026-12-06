@@ -76,6 +76,12 @@
   display: none;
 }
 
+/* Keeps the place of the theme button, which only exists once the site starts ("index.html"). */
+:root[data-nav="pending"] .actions:not(:has(button))::after {
+  width: var(--size-control);
+  content: "";
+}
+
 @media (width <= 760px) {
   /* With large text the brand breaks, even inside a word, before pushing a button off screen. */
   .brand {
@@ -137,5 +143,26 @@
   .nav[data-menu] .link {
     display: block;
     padding-block: var(--space-gutter-sm);
+  }
+
+  /* While the site starts: already the layout it will have, with the place of the menu button. */
+  :root[data-nav="pending"] .bar:has(.nav:not([data-menu])) {
+    flex-wrap: nowrap;
+    column-gap: var(--space-gutter-sm);
+  }
+
+  :root[data-nav="pending"] .nav:not([data-menu]) {
+    order: 0;
+    flex-basis: auto;
+    width: var(--size-control);
+    height: var(--size-control);
+  }
+
+  :root[data-nav="pending"] .nav:not([data-menu]) + .actions {
+    margin-inline-start: 0;
+  }
+
+  :root[data-nav="pending"] .nav:not([data-menu]) .list {
+    display: none;
   }
 }

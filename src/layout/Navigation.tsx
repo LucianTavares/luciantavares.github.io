@@ -24,7 +24,7 @@ const noSubscription = () => () => {};
  * hides it, so that wider screens never depend on the state of the menu.
  */
 export function Navigation() {
-  const { menuLabel, navigationLabel, sections } = useContent();
+  const { lang, menuLabel, navigationLabel, sections } = useContent();
   // The delivered HTML has no menu button: until the script runs, or if it never does, the list
   // stays in view and nothing is offered that cannot work.
   const scripted = useSyncExternalStore(
@@ -105,7 +105,7 @@ export function Navigation() {
           <li key={id}>
             <a
               className={styles.link}
-              href={sectionHref(id)}
+              href={sectionHref(lang, id)}
               onClick={(event) => choose(event, id)}
             >
               {sections[id]}

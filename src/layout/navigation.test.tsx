@@ -5,11 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { getContent } from '../content';
-import { appData, appIds } from '../content/apps';
-import { links } from '../content/links';
+import { bibleLinks, links, linkText } from '../content/links';
 import type { SiteContent } from '../content/types';
 import { renderHead } from '../head';
-import { legalPaths, type Route, routes } from '../routes';
+import { addressIn, homePath, langs, legalPaths, type Route, routes } from '../routes';
 import { applyHeaderStyles } from '../test/header-styles';
 import { renderOnServer } from '../test/server-render';
 
@@ -37,51 +36,70 @@ const anchors = (root: ParentNode) =>
 
 describe('header', () => {
   it.each(byId)(
-    'of %s has the brand and the five sections, in the delivered HTML',
+    'of %s has the brand, the five sections and the other language, in the delivered HTML',
     async (_id, route) => {
       const document = await delivered(route);
+      const { brand, sections, languageSwitch } = getContent(route.lang);
+      const base = homePath(route.lang);
 
       expect(anchors(document.querySelector('header') as Element)).toEqual([
-        ['LT / engenharia', '/'],
-        ['Sobre', '/#sobre'],
-        ['Apps', '/#apps'],
-        ['Open Source', '/#opensource'],
-        ['Trajetória', '/#trajetoria'],
-        ['Contato', '/#contato'],
+        [brand, base],
+        [sections.sobre, `${base}#sobre`],
+        [sections.apps, `${base}#apps`],
+        [sections.opensource, `${base}#opensource`],
+        [sections.trajetoria, `${base}#trajetoria`],
+        [sections.contato, `${base}#contato`],
+        [languageSwitch.label, addressIn(route, languageSwitch.lang)],
       ]);
     },
   );
 
-  it('points only to sections that exist on the Home page', async () => {
-    const document = await delivered(home);
+  it.each(byId)('of %s names the other language in that language', async (_id, route) => {
+    const document = await delivered(route);
+    const { languageSwitch } = getContent(route.lang);
+    const link = document.querySelector('header a[hreflang]');
+
+    expect(link?.getAttribute('hreflang')).toBe(languageSwitch.lang);
+    expect(link?.getAttribute('lang')).toBe(languageSwitch.lang);
+    // The accessible name contains the visible text.
+    expect(link?.getAttribute('aria-label')).toMatch(new RegExp(`^${languageSwitch.label}: `));
+    expect(languageSwitch.lang).not.toBe(route.lang);
+  });
+
+  it.each(langs)('points only to sections that exist on the Home page in %s', async (lang) => {
+    const document = await delivered(routes.find((r) => r.path === homePath(lang)) as Route);
     const targets = [...document.querySelectorAll('nav a')].map((anchor) =>
       anchor.getAttribute('href'),
     );
 
     expect(targets).toHaveLength(5);
     for (const target of targets) {
-      expect(document.querySelectorAll(`main section${target?.slice(1)}`)).toHaveLength(1);
+      expect(
+        document.querySelectorAll(`main section${target?.slice(target.indexOf('#'))}`),
+      ).toHaveLength(1);
     }
   });
 
-  it('shows no language selector and no control without a function', async () => {
+  it('delivers no control that would not work without the script', async () => {
     const document = await delivered(home);
-    const header = document.querySelector('header') as Element;
 
-    expect(header.querySelector('button, select, input')).toBeNull();
-    expect(header.textContent).not.toMatch(/\b(PT|EN)\b/);
-    expect(document.querySelector('a[href^="/en"]')).toBeNull();
+    expect(document.querySelector('header button, header select, header input')).toBeNull();
   });
 });
 
+const pageFooters = () =>
+  [...document.querySelectorAll('footer')].filter((footer) => !footer.closest('article, section'));
+
 describe('page frame', () => {
   it.each(byId)('of %s has one of each landmark and one main heading', (_id, route) => {
-    render(<App route={route} content={content} buildYear={2030} />);
+    const own = getContent(route.lang);
+    render(<App route={route} content={own} buildYear={2030} />);
 
     expect(screen.getAllByRole('banner')).toHaveLength(1);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
-    expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeDefined();
+    // The footers of the cards belong to their articles: only one is the footer of the page.
+    expect(pageFooters()).toHaveLength(1);
+    expect(screen.getByRole('navigation', { name: own.navigationLabel })).toBeDefined();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
@@ -97,12 +115,12 @@ describe('page frame', () => {
     expect(target?.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('follows the reading order with the keyboard: skip link, brand, sections and theme', async () => {
+  it('follows the reading order with the keyboard: skip link, brand, sections and controls', async () => {
     applyHeaderStyles('desktop');
     render(<App route={home} content={content} buildYear={2030} />);
     const visited: (string | null)[] = [];
 
-    for (let step = 0; step < 8; step++) {
+    for (let step = 0; step < 9; step++) {
       await userEvent.tab();
       const element = document.activeElement;
       visited.push(element?.getAttribute('href') ?? element?.getAttribute('aria-label') ?? null);
@@ -116,13 +134,14 @@ describe('page frame', () => {
       '/#opensource',
       '/#trajetoria',
       '/#contato',
+      '/en/',
       'Ativar tema claro',
     ]);
   });
 
   it('has the two texts of the footer', () => {
     render(<App route={home} content={content} buildYear={2030} />);
-    const footer = within(screen.getByRole('contentinfo'));
+    const footer = within(pageFooters()[0] as HTMLElement);
 
     expect(footer.getByText('LT / engenharia · Santa Catarina, Brasil')).toBeDefined();
     expect(footer.getByText(`© ${new Date().getFullYear()} Lucian Tavares`)).toBeDefined();
@@ -132,6 +151,10 @@ describe('page frame', () => {
 describe('links', () => {
   const profile = /mailto:|linkedin\.com|github\.com/i;
   const accepted: readonly string[] = Object.values(links);
+  /** Legal pages that exist, as written in the content of the apps. */
+  const legal = langs.flatMap((lang) =>
+    Object.values(getContent(lang).apps).flatMap((app) => app.legalLinks.map((link) => link.href)),
+  );
 
   /** Addresses that break AC5 or AC16. */
   function wrongLinks(root: ParentNode): string[] {
@@ -141,7 +164,7 @@ describe('links', () => {
         (href) =>
           href.trim() === '' ||
           href.trim().endsWith('#') ||
-          legalPaths.some((path) => href.includes(path)) ||
+          (legalPaths.some((path) => href.includes(path)) && !legal.includes(href)) ||
           (profile.test(href) && !accepted.includes(href)),
       );
   }
@@ -151,7 +174,20 @@ describe('links', () => {
       email: 'mailto:lucian.sistemas.sc@gmail.com',
       linkedin: 'https://linkedin.com/in/lucian-silva',
       github: 'https://github.com/LucianTavares',
+      beltcrew: 'https://github.com/LucianTavares/beltcrew',
     });
+  });
+
+  it('has the legal pages confirmed for the apps, and no other', () => {
+    expect([...new Set(legal)].sort()).toEqual([
+      '/com-deus-legal/',
+      '/glicemia-facil-legal/',
+      '/glicemia-facil-legal/exclusao-de-conta.html',
+      '/glicemia-facil-legal/exclusao-de-dados.html',
+      '/movimentos-de-amor-legal/',
+      '/movimentos-de-amor-legal/en/',
+      '/movimentos-de-amor-legal/exclusao-de-dados.html',
+    ]);
   });
 
   it.each(byId)('of %s are all real and none is a wrong profile', async (_id, route) => {
@@ -162,7 +198,7 @@ describe('links', () => {
     expect(wrongLinks(document)).toEqual([]);
   });
 
-  // The skeleton renders no e-mail or profile link yet: this proves the check would catch one.
+  // Proves the check above would catch a wrong address.
   it.each([
     '',
     '#',
@@ -171,7 +207,7 @@ describe('links', () => {
     'https://www.linkedin.com/in/lucian-silva',
     'https://linkedin.com/in/someone',
     'https://github.com/someone',
-    '/com-deus-legal/',
+    '/com-deus-legal/unknown.html',
   ])('are checked by a rule that rejects "%s"', (href) => {
     expect(wrongLinks(parse(`<a href="${href}">x</a>`))).toEqual([href]);
   });
@@ -187,6 +223,9 @@ describe('texts come only from the content of the language', () => {
   const MARK = '§';
   const marked = (value: string) => `${MARK}${value}${MARK}`;
 
+  /** Values that are identifiers or addresses, not texts. */
+  const NOT_TEXT = ['lang', 'hrefLang', 'kind', 'href', 'src'];
+
   /** A dictionary in which every text carries a mark. */
   function mark(value: unknown): unknown {
     if (typeof value === 'string') return marked(value);
@@ -195,12 +234,38 @@ describe('texts come only from the content of the language', () => {
     }
     if (Array.isArray(value)) return value.map(mark);
     if (typeof value === 'object' && value !== null) {
-      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, mark(item)]));
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+          key,
+          NOT_TEXT.includes(key) ? item : mark(item),
+        ]),
+      );
     }
     return value;
   }
 
-  const fake = mark(content) as SiteContent;
+  function fakeContent(route: Route): SiteContent {
+    const fake = mark(getContent(route.lang)) as SiteContent;
+    // The highlighted part has to stay inside the heading.
+    return { ...fake, home: { ...fake.home, highlight: fake.home.heading } };
+  }
+
+  /** Addresses written on screen, and the numbering of the lists. */
+  const NOT_FROM_THE_DICTIONARY = [
+    ...Object.values(links).map(linkText),
+    ...Object.values(bibleLinks),
+    ...['01', '02', '03', '04', '05'],
+  ];
+
+  /** Tags of the head whose content is not a text of the language. */
+  const NOT_TEXT_TAGS = [
+    'meta[name="robots"]',
+    'meta[name="twitter:card"]',
+    ...['type', 'site_name', 'url', 'locale', 'locale:alternate', 'image', 'image:width'].map(
+      (name) => `meta[property="og:${name}"]`,
+    ),
+    'meta[property="og:image:height"]',
+  ].join(', ');
 
   const TEXT_ATTRIBUTES = [
     'alt',
@@ -217,21 +282,31 @@ describe('texts come only from the content of the language', () => {
   function unmarked(root: Element): string[] {
     const texts: string[] = [];
     const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) texts.push(walker.currentNode.textContent ?? '');
+    while (walker.nextNode()) {
+      // Structured data repeats the dictionary inside JSON, audited in src/head.test.ts.
+      if (walker.currentNode.parentElement?.localName === 'script') continue;
+      texts.push(walker.currentNode.textContent ?? '');
+    }
     for (const element of [root, ...root.querySelectorAll('*')]) {
+      if (element.matches(NOT_TEXT_TAGS)) continue;
       for (const name of TEXT_ATTRIBUTES) {
-        // Instructions to crawlers are not text.
-        if (element.matches('meta[name="robots"]')) continue;
+        // The alternative of a decorative image is empty on purpose.
         const value = element.getAttribute(name);
         if (value !== null) texts.push(value);
       }
     }
     return texts
       .map((text) => text.trim())
-      .filter((text) => text !== '' && !(text.startsWith(MARK) && text.endsWith(MARK)));
+      .filter(
+        (text) =>
+          text !== '' &&
+          !NOT_FROM_THE_DICTIONARY.includes(text) &&
+          !(text.startsWith(MARK) && text.endsWith(MARK)),
+      );
   }
 
   it.each(byId)('on %s, on screen and in the head', (_id, route) => {
+    const fake = fakeContent(route);
     const { container } = render(<App route={route} content={fake} buildYear={2030} />);
     const head = parse(`<head>${renderHead(route, fake)}</head>`);
 
@@ -241,7 +316,9 @@ describe('texts come only from the content of the language', () => {
   });
 
   it.each(byId)('on %s, with the menu open', async (_id, route) => {
-    const { container } = render(<App route={route} content={fake} buildYear={2030} />);
+    const { container } = render(
+      <App route={route} content={fakeContent(route)} buildYear={2030} />,
+    );
     const button = screen.getByRole('button', { name: marked('Menu') });
 
     await userEvent.click(button);
@@ -251,11 +328,14 @@ describe('texts come only from the content of the language', () => {
   });
 
   it.each(byId)('on %s, with the theme button in both states', async (_id, route) => {
-    const { container } = render(<App route={route} content={fake} buildYear={2030} />);
+    const { container } = render(
+      <App route={route} content={fakeContent(route)} buildYear={2030} />,
+    );
+    const { light, dark } = getContent(route.lang).themeLabels;
 
     for (const [shown, next] of [
-      ['Ativar tema claro', 'Ativar tema escuro'],
-      ['Ativar tema escuro', 'Ativar tema claro'],
+      [light, dark],
+      [dark, light],
     ] as const) {
       const button = screen.getByRole('button', { name: marked(shown) });
       expect(unmarked(container)).toEqual([]);
@@ -270,14 +350,5 @@ describe('texts come only from the content of the language', () => {
     );
 
     expect(unmarked(document.body)).toEqual(['fixed', 'also fixed', 'label']);
-  });
-});
-
-describe('app data', () => {
-  it('covers the three apps and leaves out what is not confirmed', () => {
-    for (const id of appIds) {
-      expect(appData[id]).toEqual({ accentToken: `--color-app-${id}` });
-      expect(Object.keys(content.apps[id]).sort()).toEqual(['description', 'heading', 'title']);
-    }
   });
 });

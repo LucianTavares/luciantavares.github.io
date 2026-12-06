@@ -3,7 +3,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, relative } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { SITE_ORIGIN } from '../src/head.ts';
 import { legalPaths, routes } from '../src/routes.ts';
+import { seoFiles } from './seo-files.ts';
 
 /** Content of the published `/app-ads.txt`, without a trailing newline. */
 const APP_ADS = 'google.com, pub-9377610551433063, DIRECT, f08c47fec0942fa0';
@@ -167,6 +169,29 @@ function checkRoutes(artifact: Artifact, documents: Map<string, Document>) {
     if (!root?.querySelector('main')?.textContent?.trim()) {
       artifact.report(route.file, 'page has no content');
     }
+    if (document.documentElement.getAttribute('lang') !== route.lang) {
+      artifact.report(route.file, `page is not declared as "${route.lang}"`);
+    }
+    if (route.path !== null) checkPreviewImage(artifact, route.file, document);
+  }
+}
+
+/** The preview image has an absolute address of the site: its file must be in the artifact. */
+function checkPreviewImage(artifact: Artifact, file: string, document: Document) {
+  const image = document.querySelector('meta[property="og:image"]')?.getAttribute('content');
+  if (!image?.startsWith(`${SITE_ORIGIN}/`)) {
+    artifact.report(file, 'page has no preview image of the site');
+    return;
+  }
+  artifact.requireTarget(image.slice(SITE_ORIGIN.length), file);
+}
+
+async function checkSeoFiles(artifact: Artifact, distDir: string) {
+  for (const { file, content } of seoFiles()) {
+    if (!artifact.has(file)) artifact.report(file, 'file is missing');
+    else if ((await readFile(join(distDir, file), 'utf8')) !== content) {
+      artifact.report(file, 'content differs from the route table');
+    }
   }
 }
 
@@ -213,6 +238,7 @@ export async function checkDist(distDir: string): Promise<string[]> {
     }
   }
   checkRoutes(artifact, documents);
+  await checkSeoFiles(artifact, distDir);
 
   if (!hasIconNotice) {
     artifact.report('scripts', `no script keeps the "${ICON_NOTICE}" notice of the icons`);

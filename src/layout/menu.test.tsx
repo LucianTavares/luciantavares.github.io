@@ -10,6 +10,7 @@ import { getContent } from '../content';
 import { mount } from '../mount';
 import { type Route, routes } from '../routes';
 import { parseCss } from '../styles/test-css';
+import { openThemedPage } from '../test/head-script';
 import { applyHeaderStyles } from '../test/header-styles';
 import { renderOnServer } from '../test/server-render';
 import { MOBILE_QUERY } from './Navigation';
@@ -96,20 +97,23 @@ describe('mobile menu', () => {
     await user.tab();
     expect(focused()).toBe(toggle());
     await user.tab();
-    // From the menu button straight to the theme button, to its right, passing through no item.
+    // From the menu button straight to the controls at its right, passing through no item.
+    expect(focused()?.getAttribute('href')).toBe('/en/');
+    await user.tab();
     expect(focused()).toBe(themeButton());
     await user.tab();
-    expect(focused()).toBe(document.body);
+    // Then the content of the page.
+    expect(screen.getByRole('main').contains(focused())).toBe(true);
   });
 
-  it('closes when the keyboard goes past the last item to the theme button', async () => {
+  it('closes when the keyboard goes past the last item to the language link', async () => {
     const { user } = open();
     toggle().focus();
     await user.keyboard('{Enter}');
 
     for (let step = 0; step < 6; step++) await user.tab();
 
-    expect(focused()).toBe(themeButton());
+    expect(focused()?.getAttribute('href')).toBe('/en/');
     expectState(false);
   });
 
@@ -313,9 +317,12 @@ describe('without the script', () => {
       element.innerHTML = page.html;
       document.body.append(element);
 
+      const { navigationLabel, themeLabels } = getContent(route.lang);
+      const own = () => screen.getByRole('navigation', { name: navigationLabel });
+      const links = () => within(own()).queryAllByRole('link');
       expect(element.querySelector('button')).toBeNull();
       expect(element.querySelector('[data-menu]')).toBeNull();
-      expect(within(navigation()).getAllByRole('link')).toHaveLength(5);
+      expect(links()).toHaveLength(5);
 
       const recoverable = vi.fn();
       await act(async () => {
@@ -323,11 +330,41 @@ describe('without the script', () => {
       });
 
       expect(recoverable).not.toHaveBeenCalled();
-      expectState(false);
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(links()).toHaveLength(0);
       // The menu button first, the theme button to its right.
-      expect(screen.getAllByRole('button')).toEqual([toggle(), themeButton()]);
+      expect(screen.getAllByRole('button')).toEqual([
+        toggle(),
+        screen.getByRole('button', { name: themeLabels.light }),
+      ]);
     },
   );
+});
+
+describe('navigation while the site starts', () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.nav;
+    vi.useRealTimers();
+  });
+
+  it('waits behind the button from the first paint', () => {
+    vi.useFakeTimers();
+    openThemedPage();
+
+    expect(document.documentElement.dataset.nav).toBe('pending');
+  });
+
+  it.each([
+    ['a script fails', () => window.dispatchEvent(new Event('error'))],
+    ['the site takes too long to start', () => vi.advanceTimersByTime(8000)],
+  ])('comes back into view when %s', (_label, happen) => {
+    vi.useFakeTimers();
+    openThemedPage();
+
+    happen();
+
+    expect(document.documentElement.dataset.nav).toBeUndefined();
+  });
 });
 
 describe('menu styles', () => {
@@ -338,8 +375,8 @@ describe('menu styles', () => {
       mobile.filter((item) => item.selector === selector).map((i) => [i.property, i.value]),
     );
 
-  // A rule hiding the list without the attribute written by the script would hide it for good.
-  it('hide the list only when the script says the menu is closed, on small screens', () => {
+  // A rule hiding the list without an attribute written by a script would hide it for good.
+  it('hide the list only while the site starts or when the menu is closed, on small screens', () => {
     const hiding = header.filter(
       ({ selector, property, value }) =>
         /\.(list|nav|link)\b/.test(selector) &&
@@ -347,14 +384,17 @@ describe('menu styles', () => {
         ((property === 'display' && value === 'none') || property === 'visibility'),
     );
 
-    expect(hiding).toEqual([
-      {
+    expect(hiding).toEqual(
+      [
+        '.nav[data-menu="closed"] .list',
+        ':root[data-nav="pending"] .nav:not([data-menu]) .list',
+      ].map((selector) => ({
         atRules: [`@media ${MOBILE_QUERY}`],
-        selector: '.nav[data-menu="closed"] .list',
+        selector,
         property: 'display',
         value: 'none',
-      },
-    ]);
+      })),
+    );
   });
 
   it('let the open menu scroll within the height of the screen', () => {
@@ -373,7 +413,7 @@ describe('menu styles', () => {
     expect(heights).toEqual([
       ['', ':root', '4rem'],
       [`@media ${MOBILE_QUERY}`, ':root', '7rem'],
-      [`@media ${MOBILE_QUERY}`, ':root:has([data-menu])', '4rem'],
+      [`@media ${MOBILE_QUERY}`, ':root:has([data-menu]), :root[data-nav="pending"]', '4rem'],
     ]);
   });
 });

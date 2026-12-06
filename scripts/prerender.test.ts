@@ -21,7 +21,7 @@ const read = (file: string) => readFile(join(dist, file), 'utf8');
 const year = new Date().getFullYear();
 
 describe('prerender', () => {
-  it('writes the five outputs of the route table with readable content and its own head', async () => {
+  it('writes every page of the route table, the sitemap and robots.txt', async () => {
     const files = await prerender(dist, render);
 
     expect(files).toEqual([
@@ -29,13 +29,23 @@ describe('prerender', () => {
       'apps/com-deus/index.html',
       'apps/movimentos-de-amor/index.html',
       'apps/glicemia-facil/index.html',
+      'en/index.html',
+      'en/apps/com-deus/index.html',
+      'en/apps/movimentos-de-amor/index.html',
+      'en/apps/glicemia-facil/index.html',
       '404.html',
+      'sitemap.xml',
+      'robots.txt',
     ]);
+    expect(await read('en/index.html')).toContain('<html lang="en">');
+    expect(await read('robots.txt')).toContain('Sitemap: ');
     const home = await read('index.html');
     expect(home).toContain('<html lang="pt-BR">');
     expect(home).toContain('<title>Lucian Tavares | Backend Engineer</title>');
     expect(home).toContain(`<div id="root" data-route="home" data-year="${year}">`);
-    expect(home).toMatch(/<main id="conteudo"[^>]*>.*<h1[^>]*>Lucian Tavares<\/h1>/s);
+    expect(home).toMatch(
+      /<main id="conteudo"[^>]*>.*<h1[^>]*>Transformo complexidade em software <em>confiável\.<\/em>/s,
+    );
     for (const id of ['sobre', 'trajetoria', 'contato']) expect(home).toContain(`id="${id}"`);
     expect(home).toContain(`© ${year} Lucian Tavares`);
     const app = await read('apps/glicemia-facil/index.html');
@@ -44,6 +54,26 @@ describe('prerender', () => {
     const notFound = await read('404.html');
     expect(notFound).toContain('data-route="not-found"');
     expect(notFound).toMatch(/<a href="\/"[^>]*>.*Voltar para a página inicial<\/a>/s);
+  });
+
+  it('preloads in every page the fonts of the first text, and no other file', async () => {
+    for (const file of [
+      'poppins-latin-400-normal-abc.woff2',
+      'poppins-latin-ext-400-normal-def.woff2',
+      'playfair-latin-opsz-italic-ghi.woff2',
+    ]) {
+      await writeFileIn(dist, `assets/${file}`, 'font');
+    }
+
+    await prerender(dist, render);
+
+    const preloaded = [
+      ...(await read('en/index.html')).matchAll(/rel="preload"[^>]*href="([^"]+)"/g),
+    ];
+    expect(preloaded.map((match) => match[1])).toEqual([
+      '/assets/playfair-latin-opsz-italic-ghi.woff2',
+      '/assets/poppins-latin-400-normal-abc.woff2',
+    ]);
   });
 
   it('writes nothing when one route fails', async () => {

@@ -8,22 +8,27 @@ Peso do B1 aprovado em 2026-12-04; pesos de B2 a B5 conforme proposta da `story.
 
 | Bloco | Peso | Crédito | Situação |
 | --- | --- | --- | --- |
-| B1 Base | 25 | 0 | em andamento (8 de 9 tarefas aprovadas) |
-| B2 Home | 25 | 0 | não iniciado |
-| B3 Páginas dos apps e M1 | 22 | 0 | não iniciado |
-| B4 PT-BR/EN | 15 | 0 | não iniciado |
-| B5 SEO e auditoria (M3) | 13 | 0 | não iniciado |
+| B1 Base | 25 | 0 | T1 a T8 aprovadas; T9: parte automatizada feita, manual pendente |
+| B2 Home | 25 | 0 | implementado; aguarda aceite |
+| B3 Páginas dos apps e M1 | 22 | 0 | páginas implementadas; M1 (publicar) pendente |
+| B4 PT-BR/EN | 15 | 0 | implementado; aguarda aceite |
+| B5 SEO e auditoria (M3) | 13 | 0 | implementado e medido localmente; prova pública pendente |
 | **Total** | **100** | **0** | |
 
 ## Estado atual (3 a 5 linhas por bloco)
 
+### Blocos B2 a B5 e T9 — Redesign completo (feitos juntos em 2026-12-05)
+
+- Mudou: Home completa, páginas dos 3 apps, PT-BR e inglês em `/en/`, SEO, Open Graph, sitemap e robots; em `feat/b1-base`, sem commit; o site no ar não mudou.
+- Validação (2026-12-05): `validate` ok (746 testes, simulado em jsdom), build e `check-dist` ok, `npm audit` 0, Lighthouse 13.7.0 local 100 nas 4 categorias (5 páginas, celular e computador). Sem revisão do Tech Lead nem QA para B2 a B5.
+- Pendências: sua revisão dos textos; roteiro manual (aparelhos reais, Firefox, teclado e leitor de tela, C11); publicação e rollback nunca exercitados. Detalhes em `.beltcrew/work/B1/final-report.md`.
+- Próximo passo: revisar o relatório e o `preview`; commit e PR; publicar só com sua confirmação, pelo `docs/publicacao-e-rollback.md`.
+
 ### Bloco B1 — Base do novo portfólio
 
-- Mudou: T1 a T8 aprovadas em `feat/b1-base` (T1 a T7 até `2893aab`, PR #2 para `redesign`; T8, tema claro e escuro, sem commit); o usuário aceitou as diferenças visuais do menu e pôs o botão de tema à direita dele; o site no ar não mudou.
-- Validação (2026-12-05): `validate` ok (624 testes) e build real ok; CI verde até `2893aab`.
-- Pendências: resultado do C11 (falha reabre a tarefa); roteiro manual, Lighthouse e prova final na T9; desvio `mkdir -p` da T2. Detalhes em `.beltcrew/work/B1/tasks.md`.
-- Para o B3: `design/apps/` tem 3 ícones e 5 capturas do Glicemia Fácil em baixa resolução; faltam capturas dos outros 2 apps; definir quais apps levam aviso de saúde.
-- Próximo passo: T9 (commit da T8 recomendado antes; cada comando pede aprovação); nada vai para `main` no B1.
+- Mudou: T1 a T8 aprovadas (até `d7cbe0c`); o usuário aceitou as diferenças visuais do menu e pôs o botão de tema à direita dele.
+- Validação (2026-12-05): `validate` ok (624 testes) e build real ok na T8.
+- Pendências: C11 e roteiro manual da T9; desvio `mkdir -p` da T2. Detalhes em `.beltcrew/work/B1/tasks.md`.
 
 | Tarefa | Situação | Data | Validação |
 | --- | --- | --- | --- |
@@ -35,4 +40,4 @@ Peso do B1 aprovado em 2026-12-04; pesos de B2 a B5 conforme proposta da `story.
 | T6 Estrutura navegável | concluída (aprovada; `2893aab`) | 2026-12-04 | `validate` (521) e build ok; CI verde; S14, S16 simulados; S17 coberto; S28, S30 parciais; C11 sem resultado |
 | T7 Menu do celular | concluída (aprovada; visual aceito; `2893aab`) | 2026-12-04 | `validate` (571) e build ok; CI verde; S15 simulado; S5, S28 estendidos; C11 sem resultado |
 | T8 Tema claro e escuro | concluída (aprovada; sem commit; C11 pendente) | 2026-12-05 | `validate` (624) e build ok; S21, S22, S24, S33 simulados; S28, S30 estendidos |
-| T9 Prova final | a fazer (próxima) | | |
+| T9 Prova final | parcial (manual pendente) | 2026-12-05 | `validate` (746), build, audit 0, Lighthouse local 100; roteiro manual e relatório do QA pendentes |

@@ -28,7 +28,7 @@ function CurrentPage({ page }: { page: Page }) {
 export function App({ route, content, buildYear }: AppProps) {
   return (
     <ContentContext value={content}>
-      <Layout buildYear={buildYear}>
+      <Layout route={route} buildYear={buildYear}>
         <CurrentPage page={route.page} />
       </Layout>
     </ContentContext>

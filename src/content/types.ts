@@ -1,3 +1,4 @@
+import type { Lang } from '../routes.ts';
 import type { Theme } from '../theme/theme.ts';
 import type { AppId } from './apps.ts';
 import type { SectionId } from './sections.ts';
@@ -16,27 +17,94 @@ export type ImageContent = {
   alt: string;
 };
 
-export type LegalLink = {
-  kind: 'privacy' | 'data-deletion' | 'account-deletion';
+export type TextLink = {
   label: string;
   href: string;
+  /** Language of the destination, when it differs from the one of the page. */
+  hrefLang?: Lang;
 };
 
-/**
- * `heading` is the name of the app. What is not confirmed stays absent, and the page draws nothing
- * for it (ADR 003): no placeholder text, no `#` address.
- */
+export type LegalLink = TextLink & {
+  kind: 'privacy' | 'data-deletion' | 'account-deletion';
+};
+
+export type TitledText = { title: string; text: string };
+
+/** `heading` is the name of the app. */
 export type AppContent = PageContent & {
-  summary?: string;
-  features?: readonly string[];
+  category: string;
+  summary: string;
+  features: readonly TitledText[];
+  /** Medical notices of the health apps. */
   warnings?: readonly string[];
-  icon?: ImageContent;
-  screenshots?: readonly ImageContent[];
-  legalLinks?: readonly LegalLink[];
+  /** Attribution required by third party material shown in the page. */
+  credits?: { text: string; links: readonly TextLink[] };
+  icon: ImageContent;
+  screenshots: readonly ImageContent[];
+  /** Remark about the screenshots, shown under them. */
+  screenshotNote?: string;
+  legalLinks: readonly LegalLink[];
+};
+
+/** Index and title shown at the start of a section. */
+export type SectionHeading = { index: string; title: string };
+
+export type CareerRole = {
+  period: string;
+  company: string;
+  role: string;
+  description: string;
+};
+
+export type HomeContent = PageContent & {
+  eyebrow: string;
+  /** Part of the heading shown as emphasis. It must be contained in the heading. */
+  highlight: string;
+  intro: string;
+  appsCta: string;
+  contactCta: string;
+  metricsLabel: string;
+  metrics: readonly { value: string; text: string }[];
+  about: SectionHeading & { paragraphs: readonly string[] };
+  apps: SectionHeading & {
+    detailsLabel: string;
+    detailsName: (app: string) => string;
+    storeLabel: string;
+    storeName: (app: string) => string;
+  };
+  openSource: SectionHeading & {
+    badges: readonly string[];
+    paragraphs: readonly string[];
+    flowLabel: string;
+    flow: readonly string[];
+    flowNote: string;
+    cta: string;
+  };
+  process: SectionHeading & { steps: readonly TitledText[] };
+  career: SectionHeading & { intro: string; roles: readonly CareerRole[] };
+  stack: SectionHeading & { intro: string; listLabel: string; items: readonly string[] };
+  contact: SectionHeading & {
+    text: string;
+    emailLabel: string;
+    linkedinLabel: string;
+    githubLabel: string;
+  };
+};
+
+/** Texts shared by the detail pages of the apps. */
+export type AppPageContent = {
+  back: string;
+  storeButton: string;
+  gallery: SectionHeading;
+  features: SectionHeading;
+  noticeTitle: string;
+  legalTitle: string;
+  creditsTitle: string;
 };
 
 /** Every visible and accessibility text of the site, for one language. */
 export type SiteContent = {
+  lang: Lang;
   brand: string;
   /** Link that jumps over the header to the main content. */
   skipLink: string;
@@ -46,13 +114,20 @@ export type SiteContent = {
   menuLabel: string;
   /** Accessible name of the theme button, by the theme it switches to. */
   themeLabels: Record<Theme, string>;
-  /** Name of each section, in the navigation and as its title on the Home page. */
+  /** Link to the same page in the other language, written in that language. */
+  languageSwitch: { lang: Lang; label: string; name: string };
+  /** Name of each section in the navigation. */
   sections: Record<SectionId, string>;
   footer: {
     signature: string;
     copyright: (year: number) => string;
   };
-  home: PageContent;
-  notFound: PageContent & { homeLink: string };
+  home: HomeContent;
+  appPage: AppPageContent;
+  notFound: PageContent & {
+    homeLink: string;
+    /** The single page for unknown addresses also speaks the other language (ADR 003). */
+    otherLanguage?: { lang: Lang; text: string; homeLink: string };
+  };
   apps: Record<AppId, AppContent>;
 };

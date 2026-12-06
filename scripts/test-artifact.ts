@@ -23,6 +23,8 @@ export async function createClientBuild(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'artifact-'));
   // Vite copies the public folder as it is.
   await cp('public', dir, { recursive: true });
+  // Rendered by the tests, the images keep the address of their sources.
+  await cp('src/assets', join(dir, 'src/assets'), { recursive: true });
   const template = await readFile('index.html', 'utf8');
   await writeFileIn(
     dir,

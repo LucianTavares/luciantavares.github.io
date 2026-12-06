@@ -34,8 +34,11 @@
   gap: var(--space-gutter-sm);
 }
 
+/* Side by side while both labels fit on one line, one below the other otherwise. */
 .footer > * {
-  flex: 1;
+  flex: 1 1 auto;
+  padding-inline: var(--space-gutter-md);
+  white-space: nowrap;
 }
 
 .interactive {

@@ -407,6 +407,6 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - [ ] notas de release, volta atrás e saúde
 - [ ] revisada pelo Tech Lead e linha do plano atualizada
 
-**Situação:** a fazer
-**Evidência:**
+**Situação:** parcial (2026-12-05): parte automatizada feita junto com B2 a B5; roteiro manual, relatório do QA e revisão do Tech Lead pendentes
+**Evidência:** `validate` ok (746 testes, jsdom, **simulado**); build real e `check-dist` ok; `npm audit` 0; Lighthouse 13.7.0 contra o `preview` local, 100 nas 4 categorias. Detalhes e pendências em `final-report.md`.
 **Devolvida porque:**

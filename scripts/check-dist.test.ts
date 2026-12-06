@@ -188,6 +188,38 @@ describe('checkDist', () => {
     await expectViolation(/route "app-glicemia-facil" was not generated/);
   });
 
+  it.each(['sitemap.xml', 'robots.txt'])('rejects a missing or edited %s', async (file) => {
+    await writeFileIn(dist, file, 'other');
+    expect(await checkDist(dist)).toEqual([`${file}: content differs from the route table`]);
+
+    await rm(join(dist, file));
+    expect(await checkDist(dist)).toEqual([`${file}: file is missing`]);
+  });
+
+  it('rejects a page declared in another language', async () => {
+    await editPage('en/index.html', '<html lang="en">', '<html lang="pt-BR">');
+
+    await expectViolation(/en\/index\.html: page is not declared as "en"/);
+  });
+
+  it('rejects a page without preview image', async () => {
+    await editPage('index.html', /<meta property="og:image" [^>]*>/, '');
+
+    await expectViolation(/index\.html: page has no preview image of the site/);
+  });
+
+  it('rejects an artifact without the file of a preview image', async () => {
+    await rm(join(dist, 'og/glicemia-facil.png'));
+
+    await expectViolation(/referenced file is missing: "\/og\/glicemia-facil\.png"/);
+  });
+
+  it('rejects an artifact without a screenshot', async () => {
+    await rm(join(dist, 'src/assets/apps/com-deus/pt-BR/screen-2.webp'));
+
+    await expectViolation(/referenced file is missing: ".*screen-2\.webp"/);
+  });
+
   it.each([
     ['empty main content', '<main> </main>'],
     ['no main content', ''],
