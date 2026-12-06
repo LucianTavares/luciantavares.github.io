@@ -1,0 +1,76 @@
+/*
+ * Buttons that are links have no underline, so each one changes something besides the text colour
+ * under the pointer. Their ":hover" rules repeat the colour to win over the global link colour.
+ */
+
+.button,
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--border-width) solid;
+  border-radius: var(--radius-default);
+  cursor: pointer;
+}
+
+.button {
+  gap: var(--space-gutter-sm);
+  padding: calc(var(--space-gutter-sm) + var(--space-gutter-xs)) var(--space-gutter-lg);
+  font-family: var(--font-body);
+  font-size: var(--type-label-lg-size);
+  font-weight: var(--type-label-lg-weight);
+  letter-spacing: var(--type-label-lg-tracking);
+  line-height: var(--type-label-lg-line);
+  text-align: center;
+  text-decoration: none;
+}
+
+.icon {
+  font-size: var(--type-title-md-size);
+}
+
+.primary {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.primary:hover {
+  color: var(--color-on-primary);
+  text-decoration: underline;
+}
+
+.secondary,
+.iconButton {
+  border-color: var(--color-outline-variant);
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+}
+
+.iconButton {
+  flex-shrink: 0;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  font-size: var(--type-title-md-size);
+}
+
+.secondary:hover,
+.iconButton:hover {
+  border-color: var(--color-accent);
+  color: var(--color-on-surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .iconButton {
+    transition:
+      color var(--duration-state-change) var(--ease-state-change),
+      border-color var(--duration-state-change) var(--ease-state-change),
+      transform var(--duration-state-change) var(--ease-state-change);
+  }
+
+  .primary:hover {
+    transform: translateY(var(--offset-hover-lift));
+  }
+}
