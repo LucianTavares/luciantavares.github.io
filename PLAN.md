@@ -8,25 +8,27 @@ Peso do B1 aprovado em 2026-12-04; pesos de B2 a B5 conforme proposta da `story.
 
 | Bloco | Peso | Crédito | Situação |
 | --- | --- | --- | --- |
-| B1 Base | 25 | 0 | T1 a T8 aprovadas; T9: parte automatizada feita, manual pendente |
-| B2 Home | 25 | 0 | implementado; aguarda aceite |
-| B3 Páginas dos apps e M1 | 22 | 0 | páginas implementadas; M1 (publicar) pendente |
-| B4 PT-BR/EN | 15 | 0 | implementado; aguarda aceite |
-| B5 SEO e auditoria (M3) | 13 | 0 | implementado e medido localmente; prova pública pendente |
-| **Total** | **100** | **0** | |
+| B1 Base | 25 | 25 | aceito e publicado; roteiro manual (C11) pendente |
+| B2 Home | 25 | 25 | aceito e publicado |
+| B3 Páginas dos apps e M1 | 22 | 22 | aceito; M1 publicado em 2026-12-06 |
+| B4 PT-BR/EN | 15 | 15 | aceito e publicado |
+| B5 SEO e auditoria (M3) | 13 | 0 | publicado; falta a prova no endereço público (Lighthouse, prévia de compartilhamento) |
+| **Total** | **100** | **87** | |
+
+O usuário aceitou o resultado em 2026-12-06 ("ficou excelente"). B1 a B4 receberam crédito com as ressalvas da coluna Situação; B2 a B5 não tiveram revisão do Tech Lead nem relatório do QA (processo encurtado por decisão de 2026-12-05). B5 só recebe crédito com a prova pública.
 
 ## Estado atual (3 a 5 linhas por bloco)
 
-### Blocos B2 a B5 e T9 — Redesign completo (feitos juntos em 2026-12-05)
+### Blocos B2 a B5 e T9 — Redesign completo, publicado em 2026-12-06
 
-- Mudou: Home completa, páginas dos 3 apps, PT-BR e inglês em `/en/`, SEO, Open Graph, sitemap e robots; em `feat/b1-base`, sem commit; o site no ar não mudou.
-- Validação (2026-12-05): `validate` ok (746 testes, simulado em jsdom), build e `check-dist` ok, `npm audit` 0, Lighthouse 13.7.0 local 100 nas 4 categorias (5 páginas, celular e computador). Sem revisão do Tech Lead nem QA para B2 a B5.
-- Pendências: sua revisão dos textos; roteiro manual (aparelhos reais, Firefox, teclado e leitor de tela, C11); publicação e rollback nunca exercitados. Detalhes em `.beltcrew/work/B1/final-report.md`.
-- Próximo passo: revisar o relatório e o `preview`; commit e PR; publicar só com sua confirmação, pelo `docs/publicacao-e-rollback.md`.
+- Mudou: o site novo está no ar em `luciantavares.github.io` (Home, 3 apps, PT-BR e `/en/`, SEO, Open Graph, sitemap e robots), publicado pelo GitHub Actions. Merge do PR #4 em `main` (`a03ff51`); tag `pre-redesign` em `bc65ab0` marca o site antigo.
+- Validação: `validate` 746 testes (simulado em jsdom), build e `check-dist` ok, `npm audit` 0, Lighthouse 13.7.0 local 100 nas 4 categorias. No ar (2026-12-06): Home, `/en/`, 3 apps, sitemap, robots, imagem de compartilhamento, 404 e redirecionamento sem barra conferidos por `curl`; `/app-ads.txt` idêntico e 3 páginas legais iguais ao antes.
+- Pendências: Lighthouse e prévia de compartilhamento (LinkedIn) no endereço público; roteiro manual (celular real, Safari, Firefox, teclado, leitor de tela, C11); rollback nunca exercitado. Detalhes em `.beltcrew/work/B1/final-report.md`.
+- Próximo passo: o usuário faz o roteiro manual; depois, medir o Lighthouse público para creditar o B5. `redesign` está encerrada (o guia manda usar branches curtas com PR para `main`).
 
 ### Bloco B1 — Base do novo portfólio
 
-- Mudou: T1 a T8 aprovadas (até `d7cbe0c`); o usuário aceitou as diferenças visuais do menu e pôs o botão de tema à direita dele.
+- Mudou: T1 a T8 aprovadas e publicadas (até `d7cbe0c`); o usuário aceitou as diferenças visuais do menu e pôs o botão de tema à direita dele.
 - Validação (2026-12-05): `validate` ok (624 testes) e build real ok na T8.
 - Pendências: C11 e roteiro manual da T9; desvio `mkdir -p` da T2. Detalhes em `.beltcrew/work/B1/tasks.md`.
 
