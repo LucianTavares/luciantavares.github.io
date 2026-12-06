@@ -2,15 +2,15 @@
 
 Como publicar o novo site pela primeira vez, como saber se está saudável e como voltar. Base: [ADR 002](architecture/decisions/002-publicacao-branches-e-rollback.md).
 
-> **Situação em 2026-12-05:** o redesign inteiro (B1 a B5) está pronto localmente, então a primeira publicação (o "M1" abaixo) já leva também o inglês e o SEO. Nada disto foi executado: o `deploy.yml` nunca foi acionado, o `deploy.yml` de passagem ainda não existe e **o rollback não foi exercitado**. A publicação (merge em `main` e configuração do Pages) exige confirmação do usuário.
+> **Situação em 2026-12-06:** o M1 foi publicado. Passos feitos: tag `pre-redesign` em `bc65ab0` (passo 1); PR #3 com o `deploy.yml` de passagem (passo 2); Pages mudado para GitHub Actions e Deploy manual com o site antigo idêntico (passos 3 e 4); `main` trazida para `redesign` e PR #4 mergeado com merge commit, `a03ff51` (passos 5 e 6); conferência por `curl` (passo 7). **O rollback continua sem ser exercitado.** Os passos abaixo ficam como registro e para uma eventual repetição.
 
 ## Quem faz o quê
 
-Commits, pushes, merges, tags e mudanças nas configurações do repositório são **do usuário**. O assistente só os faz se o usuário pedir ou aprovar na hora. Comandos como `npm run build` e `npm run preview` também pedem aprovação.
+Commits, pushes, merges, tags e mudanças nas configurações do repositório são **do usuário**. O assistente só os faz se o usuário pedir ou aprovar na hora. Builds e servidores locais (`npm run build`, `npm run preview`) são de risco baixo (`AGENTS.md`, seção 2).
 
 ## Antes de tudo: o risco a evitar
 
-Enquanto o GitHub Pages publica direto da branch `main` (modo atual), o código novo **não pode chegar a `main`**: o site publicaria o código-fonte, sem build, e quebraria. Até o M1, nada de `redesign` vai para `main`.
+Enquanto o GitHub Pages publicava direto da branch `main` (modo anterior ao M1), o código novo **não pode chegar a `main`**: o site publicaria o código-fonte, sem build, e quebraria. Isso valeu até o M1; hoje o Pages usa GitHub Actions e o risco acabou. Ao voltar a origem para a branch, **não** deixe o código novo em `main` (veja a volta atrás).
 
 Correção urgente no site atual vai direto para `main` e depois é trazida para `redesign` por merge, sem rebase de `redesign`. Se `design/` precisar ir para `main` antes do M1, entra no `exclude` do `_config.yml` no mesmo commit.
 
