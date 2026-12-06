@@ -13,6 +13,18 @@
   "historyFile": "docs/history.md",
   "templatesDir": ".beltcrew/templates",
   "validateBeforePush": true,
-  "blockScriptEdits": true,
-  "protectSecrets": true
+  "blockScriptEdits": false,
+  "protectSecrets": true,
+  "costPreset": "balanced",
+  "models": {
+    "product-owner": "sonnet",
+    "architect": "inherit",
+    "tech-lead": "inherit",
+    "developer": "inherit",
+    "qa": "haiku"
+  },
+  "escalation": {
+    "model": "opus",
+    "afterFailedChecks": 2
+  }
 }

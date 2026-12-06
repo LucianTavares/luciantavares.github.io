@@ -13,19 +13,40 @@ Before writing code, read the documentation for the exact versions of the main l
 
 **Why:** the project owner reads and decides. Mixed languages and jargon slow both down.
 
-## 2. Command approval
+## 2. Decisions and approvals
 
-- **No approval needed:** commands without side effects. Reading and inspection (`cat`, `sed -n`, `head`, `tail`, `grep`, `ls`, `wc`, `git status`, `git diff`, `git log`, `git show`). Local validation commands: `npm run test`, `npm run typecheck`, `npm run lint` and `npm run validate` (type check, lint and tests; it does not build). Report results faithfully.
-- **Everything else needs approval:** installs, builds (`npm run build`), local servers (`npm run dev`, `npm run preview`), Lighthouse, other project scripts, emulators and devices, cleanup, file deletion, process control, and file edits made by script (`sed -i`, `perl -i`, Python one-liners). Use your file-editing tools instead of scripts.
-- To ask: show the exact command, its goal and its possible effects, ask with your question tool if you have one, and wait for the answer.
-- Approval covers only that command. Running it again, changing it, or trying an alternative after a failure needs a new OK. Approving a task, block or decision does not approve its commands.
+Before acting on a decision or a command, classify its risk. **Low risk: decide, act and record it. High risk: ask first.**
 
-**Why:** when every `grep` needed an OK, work stalled. Freeing only what has no side effects removed the friction without losing control over what changes the environment.
+**Low risk** means all of these hold:
+- **reversible:** git, re-running, or deleting what the crew itself created puts things back;
+- **local:** nothing leaves this machine or the project's own test environment; no money, quota, message or shared environment is involved;
+- **inside the goal:** it stays within the approved scope and acceptance criteria;
+- **outside the high-risk areas** listed below.
+
+Examples: choosing lean or full mode; names, file layout, which existing library or pattern to use; how to test; answering an open question with the option the crew would recommend when any reasonable answer fits the goal; running project scripts, local builds, emulators, local servers, code generators and formatters; installing from the existing lockfile; editing tracked files by script; deleting files created in this block; retrying a failed command after fixing the cause.
+
+Take the option you would recommend, do it, and add one line to `.beltcrew/work/<block-id>/decisions.md` (template `.beltcrew/templates/decision-log.md`): what was decided, why, the alternative left out, how to reverse it. Reading and validation commands (`cat`, `sed -n`, `head`, `tail`, `grep`, `ls`, `wc`, `git status`, `git diff`, `git log`, `git show`, `npm run test`, `npm run typecheck`, `npm run lint`, `npm run validate` (type check, lint and tests; it does not build)) are not recorded. Report their results faithfully.
+
+**High risk** means any of these:
+- **irreversible or costly to undo:** deleting files or data the crew did not create, data migrations, rewriting git history, touching production data;
+- **external:** push, publish, deploy, release, store submission, cloud or paid builds, sending messages, writing to external services or shared environments;
+- **changes the goal:** scope, acceptance criteria or user-facing behavior beyond what was approved, or a product choice where reasonable answers differ in what users get;
+- **high-risk areas:** identity, billing, personal data, backup, permissions, security, new dependencies, native permissions or capabilities;
+- commit and push, unless the commit policy says otherwise.
+
+**When unsure, treat it as high risk.**
+
+- **Batch the questions.** Put the high-risk questions known while planning into the block proposal, so the user answers them all with the one block approval. Ask in the middle of a block only for what shows up then.
+- **To ask:** show the exact command or decision, its goal, its possible effects and your recommendation; ask with your question tool if you have one, and wait.
+- A high-risk approval covers only that command or decision. Running it again, changing it, or trying an alternative after a failure needs a new OK.
+- Assumed decisions are reviewed at the end: the block closing and the PR description list them, so the reviewer can reverse any of them.
+
+**Why:** when every `grep` needed an OK, work stalled. Later, asking about the mode, names, local builds and scripts still made the user approve things they always accepted, and every round trip cost time and tokens. Deciding what is reversible and listing it for review keeps control where it matters: nothing external or irreversible happens without an OK, and every assumption is visible to the reviewer.
 
 ## 3. Commit, push and pull requests
 
 - The user commits and pushes; the assistant does it only when asked.
-- When the user asks for "commit and push", also open the pull request with its description in Portuguese (Brazil). Merging is always the user's call.
+- When the user asks for "commit and push", also open the pull request with its description in Portuguese (Brazil), including the block's **assumed decisions** from `decisions.md` for the reviewer. Merging is always the user's call.
 - Run `npm run validate` before pushing. Never filter push output so much that `error` or `rejected` is hidden.
 - Never report a commit, push, merge or green CI without evidence.
 
@@ -38,8 +59,8 @@ Before writing code, read the documentation for the exact versions of the main l
 - **Delivery:** may close a whole subtask (up to about 20 files) when it has one coherent goal. Do not slice work into tiny batches just to shrink the diff, do not split a transactional guarantee, and never leave behavior half done.
 - **Task:** the unit the Tech Lead hands to the Developer (see section 5).
 - Every block or task proposal opens with **2 to 4 lines on the value delivered** (for users, the product or the business), before scope and validation.
-- Inside an approved block, chain deliveries without asking between them. Stop and ask only when there is: (1) a design decision that belongs to the user; (2) scope growing beyond what was approved; (3) native or build commands; (4) a failure that cannot be solved within scope.
-- Close a block with the changes made, results, open items and the suggested next block, then ask whether to continue.
+- Inside an approved block, chain deliveries without asking between them. Low-risk decisions are taken and recorded (section 2). Stop and ask only for: (1) a high-risk decision or command (section 2) the block approval did not cover; (2) a failure that cannot be solved within scope.
+- Close a block with the changes made, results, the assumed decisions for review, open items and the suggested next block, then ask whether to continue.
 
 **Why:** with sub-subtasks, approval at every step and long logs, a project moved about 22% in weeks. With blocks, approval is about scope instead of steps, and pace went up without losing control.
 
@@ -49,17 +70,17 @@ Work is done by a crew of roles. In Claude Code they are subagents; in other too
 
 | Role | Produces | Never does |
 | --- | --- | --- |
-| Conductor (main conversation) | Mode proposal, block proposal, block closing; talks to the user | Implements a block on its own in full mode |
+| Conductor (main conversation) | Mode choice, decision log, block proposal, block closing; talks to the user | Implements a block on its own in full mode |
 | Product Owner | Story: value, acceptance criteria, out of scope, weight | Edits code |
 | Architect (only for design decisions or high risk) | ADR in `docs/architecture/decisions/` | Implements |
 | Tech Lead | Block plan, test scenarios with QA, tasks, review of each task | Dictates step-by-step implementation |
 | Developer (full-cycle) | Code, tests, release notes, rollback and monitoring notes, task evidence | Changes approved scope silently |
 | QA | Scenario report: covered, by which means, pending; manual walkthrough for the user | Edits production code |
 
-- **Mode is chosen per task, with the user's confirmation.** There is no default. The Conductor proposes **full** (all roles) for a new feature or epic, an architecture decision, a high-risk change (identity, billing, data migration, backup) or work across more than one area; or **lean** (Conductor + Developer + QA) for a small fix or delivery in one area without design decisions. Ask in one line: "This looks like X. I suggest the lean mode because Y. Do you agree?"
+- **Mode is chosen per task by the Conductor** and recorded as an assumed decision. There is no default. **Full** (all roles) for a new feature or epic, an architecture decision, a high-risk change (identity, billing, data migration, backup) or work across more than one area; **lean** (Conductor + Developer + QA) for a small fix or delivery in one area without design decisions. The block proposal states the mode and why in one line; the user can change it when approving.
 - **Tasks:** after block approval, the Tech Lead splits each delivery into tasks using `.beltcrew/templates/task.md`. A task says *what* to deliver and *how to verify it*, never the step-by-step. Independent tasks touching different files may run in parallel.
-- The Developer may send a task back to the Tech Lead with a reason. If the change alters the approved scope, it becomes stop trigger (2) and goes to the user.
-- Each block has a work folder, `.beltcrew/work/<block-id>/`, holding `story.md`, `block.md`, `tasks.md` and `qa-report.md`. ADRs live in `docs/architecture/decisions/`.
+- The Developer may send a task back to the Tech Lead with a reason. If the change alters the approved scope, it is high risk and goes to the user.
+- Each block has a work folder, `.beltcrew/work/<block-id>/`, holding `story.md`, `block.md`, `tasks.md`, `decisions.md` and `qa-report.md`. Every role may append to `decisions.md`. ADRs live in `docs/architecture/decisions/`.
 - Only the Tech Lead writes to the plan file and the tasks. Each role reads the previous role's artifact, not a summary from memory.
 
 **Why:** separating who writes from who verifies is what catches errors. Fixed artifacts keep information from getting lost between roles. Full-cycle ownership (Netflix model) avoids hand-off queues: QA and Tech Lead verify independently, they do not take the work over.
@@ -120,7 +141,7 @@ For every production build, list **what changes for users** since the last relea
 
 ## 11. Manual tests and guided walkthroughs
 
-- Manual tests in the product (tapping, navigating, test purchases) belong to the user. The assistant prepares the build (with approval), gives the step-by-step script and checks the screenshots. Automating a device or browser only when the user asks, with approval.
+- Manual tests in the product (tapping, navigating, test purchases) belong to the user. The assistant prepares the build (local builds are low risk; cloud or paid builds need approval), gives the step-by-step script and checks the screenshots. Automating a device or browser only when the user asks.
 - In multi-step walkthroughs, **every reply repeats the whole list**: done (✅), current (▶️) with its sub-steps, and next (⏳).
 
 **Why:** testing with their own hands, the user notices experience problems automated tests miss. The full list shows where they are without scrolling back.
@@ -160,6 +181,17 @@ When you notice a possible improvement to the process (flow, CI, build, versioni
 - Personal preferences of the user go to the user's own assistant memory or user-level instructions, not to this file.
 - Outdated rules and memories are marked or removed, never left to confuse.
 
+## 17. Token economy
+
+- This file is already in every assistant's context, the crew's included. Do not read it again with a tool.
+- Locate before reading: search for the symbol or text, then open only the files, or the ranges of a large file, that answer the question. Do not read whole folders "for context".
+- Run tests with the quietest reporter that still prints failures (for example a dot or summary reporter, or `-q`), and target the files that changed. Quote the summary line and the failures, not the whole log. Re-run with more detail only to diagnose a failure.
+- Between roles, pass paths and IDs, never the contents of a file or a summary from memory: each role reads the artifact itself.
+- Replies between roles stay within the line limits each role sets. Status to the user after a task is one or two lines.
+- Each role runs on the model set for it in `.beltcrew/config.json` (`models`). A cheaper model never decides alone that a failure is real or that work is done when it is unsure: it says so, and the Conductor escalates to `escalation.model`.
+
+**Why:** development with the crew on a real app felt expensive. Reviewing where the tokens went, most of the avoidable spend was repeated context, not thinking: the same rules read twice by every role, whole folders read to find one function, full test logs carried between roles, and the same tests run three times per task. Removing repeats lowers cost without removing any check.
+
 ## Area rules
 
 None installed.
@@ -171,4 +203,5 @@ None installed.
 - Current state in `PLAN.md`, old records in `docs/history.md` (user decision on 2026-12-04).
 - No other AI tools besides Claude Code (user decision on 2026-12-04).
 - Until the redesign is finished, the assistant runs commands, commits and pushes without asking, and shortens the process (one Developer for the remaining blocks, one final verification). Publishing (merge into `main`, GitHub Pages settings) still needs one confirmation (user decision on 2026-12-05).
+- Beltcrew updated with the new approval rules (section 2), cost preset `balanced` and `blockScriptEdits` off (user decision on 2026-12-05).
 - The site, today plain HTML and CSS, is to be rebuilt in React (user decision on 2026-12-04). Tooling and deployment are decided in that block.
