@@ -317,7 +317,7 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - [x] notas de release e volta atrás, quando relevantes
 - [x] revisada pelo Tech Lead
 
-**Situação:** concluída; aprovada na revisão em 2026-12-04, com duas pendências do usuário: OK das diferenças visuais (ponto de parada 6) e resultado do C11; recusa ou falha reabre a tarefa
+**Situação:** concluída; aprovada na revisão em 2026-12-04. Diferenças visuais aceitas pelo usuário (`decisions.md`); T6 e T7 no commit `2893aab`, enviado, com CI verde no PR #2 (execução 47470811253, conferida em 2026-12-05). Resultado do C11 (inclusive favicon na aba) ainda não registrado: segue no roteiro da T9; falha reabre a tarefa
 **Evidência:** (Developer, 2026-12-04, branch `feat/b1-base` sobre `ae696e5` e a T6 sem commit; nenhum build, instalação, servidor ou alteração de git)
 - Escopo: T7 mais os dois acréscimos aprovados pelo usuário (favicon; `check-dist` exige licenças e `@license`), registrados em `decisions.md`.
 - Arquivos novos: `src/layout/Navigation.tsx`, `src/layout/menu.test.tsx`, `src/test/header-styles.ts`, `public/favicon.svg`, `src/styles/favicon.test.ts`. Alterados: `src/layout/{Header.tsx,Header.module.css,navigation.test.tsx}`, `src/styles/tokens.css`, `src/components/Button.tsx` (o `IconButton` aceita `ref`), `src/pages/HomePage.tsx` (seções com `tabIndex={-1}`), `src/content/{types.ts,pt-BR/site.ts}`, `index.html`, `scripts/{check-dist.ts,check-dist.test.ts,test-artifact.ts}`. Sem dependência nova.
@@ -358,13 +358,28 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - **Depois:** C9 e C11, para conferir a ordem do script no HTML gerado e a hidratação. Encerrar o servidor ao fim.
 
 **Definition of Done:**
-- [ ] testes direcionados passando
-- [ ] cenários acima com evidência (armazenamento por mock declarado **simulado**)
-- [ ] notas de release e volta atrás (a chave de preferência é o único dado novo no navegador)
-- [ ] revisada pelo Tech Lead
+- [x] testes direcionados passando
+- [x] cenários acima com evidência (armazenamento por mock declarado **simulado**)
+- [x] notas de release e volta atrás (a chave de preferência é o único dado novo no navegador)
+- [x] revisada pelo Tech Lead
 
-**Situação:** a fazer
-**Evidência:**
+**Situação:** concluída; aprovada na revisão em 2026-12-05, sem commit; resultado do C11 pendente (falha reabre a tarefa)
+**Evidência:** (Developer, 2026-12-05, branch `feat/b1-base` sobre `2893aab`, nada commitado; nenhum build, instalação, servidor ou alteração de git)
+- Arquivos novos: `src/theme/theme.ts`, `theme.test.tsx`, `src/layout/ThemeToggle.tsx`, `ThemeToggle.module.css`, `src/test/head-script.ts`. Alterados: `index.html` (`theme-color` e script no `<head>`), `src/layout/{Header.tsx,Header.module.css,menu.test.tsx,navigation.test.tsx}`, `src/content/{types.ts,pt-BR/site.ts}`, `src/hydration.test.tsx`. Sem dependência nova.
+- Validação: `npm run validate` com saída 0: `tsc --noEmit` sem erros; `biome ci .` "Checked 90 files in 18ms. No fixes applied."; `vitest run` "Test Files 18 passed (18), Tests 624 passed (624)". A execução anterior falhou no lint (formatação de `menu.test.tsx` e ordem de imports em `theme.test.tsx`); corrigido.
+- S21 coberto (automatizado, **simulado** em jsdom): o script do modelo é executado como escrito; sem nada salvo, escuro mesmo com o sistema em claro; script sem atributos, antes de qualquer folha de estilo no modelo; mesma chave do botão; cores do `theme-color` iguais a `--color-surface` dos dois temas. Ordem no HTML gerado: **pendente** (C9).
+- S22 coberto (**simulado**): alterna por clique, Enter e espaço nas 5 rotas, com atributo, `theme-color`, nome acessível e chave coerentes; várias trocas; nova página e recarga simuladas; `pageshow` persistido aplica a escolha salva e mantém o tema se o valor for inválido ou a leitura falhar. `color-scheme` e escolha do ícone: leitura do CSS. Persistência real e ausência de piscada: **pendentes** (S23).
+- S24 coberto, **simulado** (mocks): acesso, leitura e escrita lançando erro, cota cheia e valores inválidos. Bloqueio real: **pendente** (S37).
+- S28 estendido (dicionário marcado, 5 rotas, dois estados do botão); S30 (sem preferência salva, escuro) e S33 (tema claro salvo, 5 rotas e `404` em qualquer endereço) cobertos, **simulados**.
+- Sem script: o HTML entregue segue sem botão (preparo de S20 e S32). Testes ajustados: ordem de foco no computador (8 paradas, a última é o tema), no celular (menu e depois tema) e contagem de botões.
+- Layout: no celular com script, espaço entre marca e botões de 8px; a marca pode quebrar em vez de empurrar botão para fora. Estimativa por conta em 320px: cerca de 272px; **não medida** (S12, S40). No computador, a navegação se desloca para a esquerda quando o botão aparece após a hidratação (olhar no C11 e S29).
+- Observação do QA sobre perda de foco do menu (script lento ou mudança de largura): não alterada (comportamento da T7, fora da T8); segue para S32 e S34. O botão de tema fica visível nas duas larguras.
+- Textos novos (S39): "Ativar tema claro" e "Ativar tema escuro" (nome acessível do botão).
+- Release: nada publicado. No novo site: botão de tema claro/escuro em todas as páginas; primeira visita escura; escolha salva. Único dado novo no navegador: `localStorage['lt-theme']` (`light` ou `dark`). Volta atrás: descartar as mudanças da T8 (apagar arquivos novos pede aprovação); a chave que sobrar no navegador é inofensiva. Saúde: `validate` verde; no C9, `check-dist` verde e script antes da folha de estilo; no C11, console sem erros e escolha mantida ao recarregar.
+- Pendente: C9, C11; S12, S20, S23, S25, S26, S32, S36 a S40.
+- Build real (**real**; C9 executado pelo Conductor com aprovação, 2026-12-05; substitui os "pendente (C9)" acima): `npm run build` com saída 0; CSS 18,79 kB (gzip 3,94), JS 233,40 kB (gzip 74,33); 5 páginas; `check-dist` verde; nos 5 HTML o script do tema vem antes da folha de estilo; `app-ads.txt` igual ao de `origin/main`. C11: `preview` em `localhost:4173` para o usuário, sem resultado até a revisão.
+**Revisão (Tech Lead, 2026-12-05):** aprovada, sem correções. `npm run validate` repetido com saída 0 (90 arquivos no lint, 18 arquivos e 624 testes). `dist/` conferido só por leitura: nenhum fonte mais novo que o build; script antes da folha de estilo nos 5 HTML; `app-ads.txt` igual (`cmp`); no CSS gerado, nenhuma regra posterior anula a escolha do ícone. AC19 a AC22: S21, S22, S24 cobertos (**simulados**); S28, S30, S33 estendidos (**simulados**). Persistência e piscada (S23) e bloqueio real (S37) na T9.
+- Observações, sem reprovar: no computador a navegação se desloca (cerca de 52px, por conta) quando o botão aparece após a hidratação (olhar no C11 e medir CLS no S29); header em 320px só calculado (S12, S40); a ordem script antes de estilo no artefato é provada pelo C9 conferido à mão, não pelo `check-dist` (regra nova é sugestão, depende do usuário e pede novo C9).
 **Devolvida porque:**
 
 ---
@@ -381,6 +396,7 @@ Só a T3 roda em paralelo, com qualquer uma de T4 a T8, porque não toca os mesm
 - o que não puder ser provado fica **pendente**, e a prova no endereço público fica para o M1.
 
 **Comandos:**
+- **Antes de tudo:** encerrar o `preview` aberto na T8 (controle de processo, pede aprovação) antes do C8. Commit da T8 antes do build final é recomendado (decisão do usuário), para o S1 registrar um commit e o S3 cobrir a T8.
 - **Antes (Conductor):** C7, C8, depois `npm run validate`, C9 e C11, nesta ordem. C8 apaga e recria `node_modules`.
 - **Durante:** C12, um OK por medição, ou o usuário mede pelo Chrome DevTools. Para o C12, a versão exata do Lighthouse precisa ser informada no pedido; consultá-la no registro (`npm view lighthouse version`) não está na tabela C e pede aprovação própria. Qualquer correção de código exige novo C9 e novo C11.
 - **Depois:** encerrar o processo do `preview`. Commit, push e PR para `redesign` são do usuário.

@@ -170,4 +170,5 @@ None installed.
 - The user commits and pushes; the assistant does it only when asked (user decision on 2026-12-04).
 - Current state in `PLAN.md`, old records in `docs/history.md` (user decision on 2026-12-04).
 - No other AI tools besides Claude Code (user decision on 2026-12-04).
+- Until the redesign is finished, the assistant runs commands, commits and pushes without asking, and shortens the process (one Developer for the remaining blocks, one final verification). Publishing (merge into `main`, GitHub Pages settings) still needs one confirmation (user decision on 2026-12-05).
 - The site, today plain HTML and CSS, is to be rebuilt in React (user decision on 2026-12-04). Tooling and deployment are decided in that block.

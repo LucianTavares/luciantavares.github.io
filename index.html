@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1a120e" data-dark="#1a120e" data-light="#fff8f6" />
+    <script>
+      // Applies the saved theme before the styles, so the wrong one is never painted (ADR 004).
+      // Key and value are the ones of "src/theme/theme.ts". Dark is the default: the preference of
+      // the system is ignored, and so is anything else that is saved or fails while reading.
+      try {
+        if (localStorage.getItem('lt-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          const colour = document.querySelector('meta[name="theme-color"]');
+          colour.content = colour.dataset.light;
+        }
+      } catch {}
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!--app-head-->
   </head>

@@ -1,3 +1,4 @@
+import type { Theme } from '../theme/theme.ts';
 import type { AppId } from './apps.ts';
 import type { SectionId } from './sections.ts';
 
@@ -43,6 +44,8 @@ export type SiteContent = {
   navigationLabel: string;
   /** Accessible name of the button that opens and closes the navigation on small screens. */
   menuLabel: string;
+  /** Accessible name of the theme button, by the theme it switches to. */
+  themeLabels: Record<Theme, string>;
   /** Name of each section, in the navigation and as its title on the Home page. */
   sections: Record<SectionId, string>;
   footer: {

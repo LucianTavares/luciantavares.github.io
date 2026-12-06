@@ -517,3 +517,149 @@ Usar o `preview` já aberto em `http://localhost:4173` (build do C9). Registrar 
 ### Falhas
 
 Nenhuma.
+
+## T8: Tema claro e escuro, e roteiro consolidado da T9 (2026-12-05)
+
+**Veredito: T8 aprovada pelo QA na parte automatizada (simulada) e no artefato; nenhuma falha encontrada.** Nada do comportamento em navegador foi observado: o C11 não tem resultado.
+
+**Ambiente:** branch `feat/b1-base`, `HEAD` `2893aab`, T8 sem commit; `origin/main` (referência local, sem `fetch`) em `bc65ab0`; Node v24.20.0; Linux 7.0.0-44-generic.
+
+**Atividade concorrente durante a verificação (não feita pelo QA):**
+- o `preview` em `127.0.0.1:4173` estava escutando no início; às 22:26 não havia mais processo nem porta, e o `curl` falhou ao conectar. O QA não iniciou nem encerrou servidor. Nenhuma resposta HTTP do `preview` foi verificada;
+- `AGENTS.md` ganhou uma linha em "Project decisions" às 22:25:56, depois do `validate` do QA (o QA seguiu as restrições da própria tarefa);
+- havia um `vitest run` de outro processo às 22:26.
+
+### `npm run validate` executado pelo QA: saída real (sem os códigos de cor)
+
+```
+> typecheck
+> tsc --noEmit
+
+> lint
+> biome ci .
+Checked 90 files in 17ms. No fixes applied.
+
+> test
+> vitest run
+ RUN  v5.1.2
+ Test Files  18 passed (18)
+      Tests  624 passed (624)
+   Start at  22:25:29
+   Duration  4.58s
+EXIT 0
+```
+
+Hash de `git status --porcelain --untracked-files=all` (`7d17baa5…`) e do conteúdo dos arquivos fora de `node_modules/` e `.git/` (`ee284545…`) iguais antes e depois. `git diff --check` sem saída.
+
+### Build real (C9)
+
+Executado pelo Conductor com aprovação do usuário em 2026-12-05 (relato: saída 0, `check-dist` verde). A saída bruta não foi vista pelo QA. Conferido pelo QA só por leitura de `dist/` (22:22:55):
+- nenhum arquivo de `src/`, `scripts/`, `public/`, `index.html` ou `vite.config.ts` mais novo que o build;
+- nos 5 HTML o script do tema vem antes da folha de estilo (posição em bytes 568 contra 1186 a 1263) e não há `<button`;
+- `app-ads.txt` idêntico ao de `origin/main` (`cmp`);
+- CSS gerado: as regras de `_toDark` e `_toLight` presentes e a classe base do ícone não define `display`;
+- nenhum `url()` externo no CSS; os únicos `href`/`src` com `http` no HTML são os 4 canônicos do próprio site;
+- as capturas novas em `design/apps/` não aparecem em `dist/` e não são usadas pelo B1.
+
+### Cenários
+
+| ID | Situação | Meio | Evidência |
+| --- | --- | --- | --- |
+| S21 | ✅ coberto, **simulado**; ordem no HTML gerado ✅ (leitura do artefato real) | automatizado (`src/theme/theme.test.tsx`, jsdom) e leitura do `dist/` | script do modelo executado como escrito; sem nada salvo, escuro com o sistema em claro ou não, sem consultar `prefers-color-scheme`; com `light` salvo, claro antes do script do site; script sem atributos, antes de folha de estilo; mesma chave `lt-theme`; cores do `theme-color` iguais a `--color-surface`. A ordem no artefato não é regra do `check-dist`: só a conferência manual acima |
+| S22 | ✅ lógica coberta, **simulada**; persistência real ⏳ (S23) | automatizado | 5 rotas por clique; Enter e espaço mantendo o foco; atributo, `theme-color`, nome e chave coerentes; várias trocas; nova página e recarga imitadas por desmontar e montar; `pageshow` persistido nos dois sentidos, com valor inválido e leitura falhando; ouvinte removido ao desmontar. `color-scheme` e troca de ícone: só leitura do CSS |
+| S24 | ✅ coberto, **simulado** (mocks); "cheio" só simulado; bloqueio real ⏳ (S37) | automatizado | acesso, leitura e escrita (`SecurityError` e `QuotaExceededError`) lançando; valores `""`, `LIGHT`, `" light"`, `blue`, `null`: abre escuro e alterna nos dois sentidos |
+| S28 (extensão) | ✅ **simulado** | automatizado (`navigation.test.tsx`) | dicionário marcado nas 5 rotas com os dois estados do botão |
+| S30 (extensão) | ✅ **simulado** | automatizado | sem preferência salva, escuro. Troca sobre o site publicado: M1 |
+| S33 (extensão) | ✅ **simulado** | automatizado (`hydration.test.tsx`) | tema claro salvo, 5 rotas e `404` em outros endereços: sem erro recuperável nem `console.error`, mesmo `h1`, botão "Ativar tema escuro" após hidratar. No build real: S18 |
+| S35 | ✅ coberto | automatizado (`validate`) | casos negativos continuam na suíte de 624 testes |
+| S6, S8, S10, S12, S13, S18, S19, S20, S23, S25, S26, S27 (parte manual), S32, S34, S36 a S40 | ⏳ pendentes | manual (usuário) | roteiro abaixo; nenhum resultado informado |
+| S1 (final), S29, S31 (final) | ⏳ pendentes na T9 | real | S1 deve registrar o commit com a T8; S3 não cobre a T8 enquanto não houver push |
+
+Testes ajustados (diff lido): ordem de foco no computador passou de 7 para 8 paradas (a última é o tema); no celular, menu e depois tema; "nenhum botão no computador" virou "só o botão de tema"; caso novo: o menu fecha quando o `Tab` passa do último item ao botão de tema. A intenção anterior foi preservada.
+
+### Observações (não reprovam)
+
+- Por leitura de `src/theme/theme.ts`, **não testado**: se a escrita falhar (cota cheia) com um valor antigo salvo, a página restaurada do cache de voltar/avançar relê o valor antigo e troca o tema que o visitante deixou na tela. Caso de borda de S24.
+- Contraste calculado pelo QA a partir dos tokens: a borda de ponteiro `--color-accent`, agora visível também no botão de tema e no de menu, dá **2,85:1** sobre o fundo do botão e **3,00:1** sobre o fundo da página no claro (5,42:1 no escuro, sobre o fundo do botão). Julgar no S36 se o sinal é perceptível.
+- Selo e cartão não aparecem em nenhuma página do B1: o S10 não os cobre no `preview` (só S9, simulado).
+- No computador, o botão aparece após a hidratação e desloca a navegação (cerca de 52px, estimativa do Developer, não medida): observar no S23 e medir no S29.
+- Guia de publicação: as melhorias pedidas na revisão da T3 (outros conflitos no passo 5, PR para `redesign` na S3, nome `licenses`) não constam no texto lido hoje, e a "Situação" é de 2026-12-04. Considerar no S8.
+
+### Falhas
+
+Nenhuma.
+
+### Roteiro consolidado do usuário (T9): S6, S8, S10, S12, S13, S18 a S20, S23, S25 a S27, S32, S34, S36 a S40
+
+Agrupado para mexer pouco na configuração. Em cada passo, responder "ok" ou descrever o que viu, com print quando houver dúvida. Endereço: `http://localhost:4173`. Fazer sobre o **build final** (depois do último C9); se o `preview` não responder, iniciar outro pede aprovação (C11). Evidência com emulação, bloqueio ou preferência forçada é **simulada**; aparelho real, Safari/iOS e Android ficam para o M1.
+
+▶️ 0. Preparação
+   - a. Chrome ou Chromium, janela anônima sem extensões. Anotar navegador, versão e sistema.
+   - b. Abrir as ferramentas (F12), abas Console e Rede; marcar "Preservar registro" e "Desativar cache".
+   - c. Abrir `http://localhost:4173/`. Esperado: a página carrega; sem nada salvo, tema **escuro** (se não for anônima: Aplicativo > Armazenamento local > apagar `lt-theme`).
+
+⏳ 1. Computador, tema escuro (largura de 1280px ou mais)
+   - a. S6: abrir `/`, `/apps/com-deus/`, `/apps/movimentos-de-amor/`, `/apps/glicemia-facil/` e `/nao-existe`. Esperado: na aba Rede, todos os pedidos vão a `localhost:4173`; nada de Tailwind, Google Fonts ou outro terceiro; fontes vêm de `/assets/`. Em Elementos > Calculado > "Fontes renderizadas": título em Playfair, texto em Poppins, marca e rodapé em Red Hat Mono (não Georgia ou fonte do sistema).
+   - b. S18: na Home, janela mais baixa para haver rolagem; clicar nos 5 itens e na marca; abrir uma rota de app e clicar em "Trajetória". Esperado: header fixo; título da seção logo abaixo dele; de outra página, vai à Home na seção; rodapé com "LT / engenharia · Santa Catarina, Brasil" e "© <ano atual> Lucian Tavares"; favicon "LT" na aba; console sem erros, inclusive de hidratação (o aviso do status 404 em `/nao-existe` é esperado).
+   - c. S19: digitar cada endereço de app e apertar F5; abrir `/nao-existe` e `/a/b/c`. Esperado: a mesma página da navegação; endereço inexistente mostra "Página não encontrada" com estilos, mesmo header e rodapé, e o botão volta à Home.
+   - d. S19: abrir `/apps/com-deus` **sem** a barra final. Anotar o que aparece (pela leitura do código, o `preview` deve mostrar "Página não encontrada"; o GitHub Pages será conferido no M1).
+   - e. S39: ler todas as rotas e o título de cada aba. Esperado: nenhum dado fictício do mockup nem afirmação não confirmada. Confirmar também os nomes ouvidos só por leitor de tela: "Pular para o conteúdo", "Navegação principal", "Menu", "Ativar tema claro", "Ativar tema escuro".
+   - f. S10: comparar com o mockup em `design/` (cores, três fontes, espaçamentos, cantos, transições). Esperado: sem diferença além do ADR 004 e das já aceitas (menu e posição do botão de tema).
+   - g. S36 (escuro): com o seletor de cor das ferramentas (ele mostra o contraste), forçar `:hover` e `:focus-visible` em marca, itens, botão de tema, botão da `404` e "Pular para o conteúdo". Esperado: texto com 4,5:1 ou mais (3:1 se grande); contorno de foco com 3:1 ou mais; mudança sob o ponteiro perceptível.
+   - h. S25 (escuro): recarregar `/` e usar só `Tab`, `Shift+Tab`, `Enter`, espaço. Esperado: "Pular para o conteúdo", marca, 5 itens, botão de tema, nessa ordem, sempre com foco visível; `Enter` no primeiro leva ao conteúdo. Repetir em `/nao-existe` até o botão da página.
+
+⏳ 2. Computador, tema claro
+   - a. Clicar no botão de tema (sol). Esperado: página clara na hora; ícone vira lua; campos e barra de rolagem claros.
+   - b. S10 (claro): percorrer as rotas. Esperado: fiel ao design, nada ilegível ou que continue escuro.
+   - c. S36 (claro): repetir o 1.g. Anotar em especial a borda do botão de tema sob o ponteiro (cálculo do QA: 2,85:1 a 3,00:1): dá para perceber?
+   - d. S25 (claro): repetir o 1.h; acionar o botão de tema com `Enter` e com espaço. Esperado: alterna, o foco fica no botão. Terminar no claro.
+   - e. S23: navegar pelos itens e rotas, recarregar, usar Voltar e Avançar, fechar a aba e reabrir (na mesma janela anônima, mantendo outra aba aberta). Esperado: sempre claro.
+   - f. S23: em `/apps/com-deus/`, mudar para escuro e usar Voltar. Esperado: a página anterior aparece escura. Voltar ao claro.
+
+⏳ 3. Modo responsivo (Ctrl+Shift+M), cache ainda desativado
+   - a. S12: em 320, 360, 760, 761 e 1280px, nos dois temas, Home, uma rota de app e `/nao-existe`. Esperado: sem rolagem horizontal nem sobreposição; até 760px uma coluna, marca com botão de menu e botão de tema (tema à direita); em 761px os 5 itens em linha, sem botão de menu; em 1280px conteúdo com no máximo 1120px, centralizado, e espaço no header para um futuro seletor.
+   - b. S18 (celular emulado), 360px: abrir o menu, escolher cada item, usar o botão de tema, abrir uma rota de app e `/nao-existe`. Esperado: menu fecha ao escolher; título visível abaixo do header; tema alterna; console sem erros.
+   - c. S34: em 760px abrir o menu, mudar para 761px e voltar. Esperado: em 761px itens em linha; em 760px menu fechado.
+   - d. S34: em 360px, de uma rota de app, abrir o menu, escolher "Contato", usar Voltar e Avançar; repetir partindo da Home. Esperado: menu fechado e botão funcionando.
+   - e. S34: em 740 x 320px, abrir o menu e rolar a lista. Esperado: os 5 itens alcançáveis.
+   - f. S34: em 320, 360, 760 e 1280px, com altura baixa, escolher cada item. Esperado: título nunca escondido sob o header.
+   - g. S25 (celular), 360px, só teclado, nos dois temas. Esperado: ordem pular, marca, menu, tema; menu fechado não dá foco a itens; `Enter` e espaço abrem e fecham; `Esc` fecha e devolve o foco ao botão; escolher "Trajetória" com `Enter` leva o foco à seção (anotar se o contorno em volta dela incomoda); passar do último item para o botão de tema fecha o menu.
+
+⏳ 4. Rede lenta e bloqueios (360px, tema claro salvo, cache desativado)
+   - a. S23: Rede > limitar para "3G lenta"; na aba Desempenho, marcar "Capturas de tela" e gravar o recarregamento (ou gravar a tela). Recarregar `/`, navegar para um app, voltar e avançar. Esperado: **nenhum quadro escuro** em momento algum. Um print isolado não basta.
+   - b. S32 (lento): ainda em 3G lenta, recarregar e usar um item antes de o script chegar. Esperado: antes do script, tema claro, 5 itens visíveis e utilizáveis, sem botões; depois aparecem menu e tema e ambos funcionam. Anotar salto do conteúdo ou perda de foco.
+   - c. S32 (bloqueado): tirar o limite; em "Bloqueio de solicitações" bloquear `*index-*.js` e recarregar. Esperado: tema claro, 5 itens utilizáveis, nenhum botão de menu ou de tema, conteúdo presente; abrir uma rota de app funciona.
+   - d. S13: remover esse bloqueio; bloquear `*.woff*` e recarregar, nos dois temas, em 360 e 1280px. Esperado: texto aparece em fonte de reserva, legível, sem corte nem sobreposição.
+   - e. S13 (lento): remover o bloqueio, voltar a "3G lenta" e recarregar. Esperado: texto legível antes de as fontes chegarem.
+   - f. **Desfazer:** remover todos os bloqueios, rede sem limite.
+
+⏳ 5. Sem JavaScript (tema claro ainda salvo)
+   - a. S20: desativar o JavaScript (Ctrl+Shift+P > "Disable JavaScript"); abrir as 5 rotas e `/nao-existe` em 1280, 360 e 320px. Esperado: tema **escuro**; marca e 5 itens visíveis (abaixo da marca no celular); nenhum botão de menu ou de tema; conteúdo e rodapé presentes; sem rolagem horizontal.
+   - b. Em 360px com altura baixa, tocar em cada item. Esperado: leva à seção, título não escondido.
+   - c. **Desfazer:** reativar o JavaScript e sair do modo responsivo.
+
+⏳ 6. Movimento, zoom, fonte grande e leitor de tela
+   - a. S27: ferramentas > Renderização > emular `prefers-reduced-motion: reduce` (ou ativar no sistema). Clicar nos itens; passar o ponteiro no botão da `404`. Esperado: salto imediato, sem rolagem suave, transição ou subida do botão. Desligar e conferir que a rolagem suave volta. **Desfazer.**
+   - b. S26 (zoom): 200% (Ctrl e +) em janela de 1280px, nas rotas, nos dois temas. Esperado: nada cortado ou perdido; menu e tema utilizáveis.
+   - c. S26 (leitor): ligar o Orca (Super+Alt+S), anotar versão. Percorrer marcos e títulos; abrir e fechar o menu (em 360px); acionar o tema. Esperado: anuncia cabeçalho, navegação "Navegação principal", conteúdo principal, rodapé; botão "Menu" com recolhido/expandido; botão "Ativar tema claro/escuro", com o nome mudando. Sem leitor disponível, responder "pendente". **Desligar.**
+   - d. S40: anotar o tamanho atual; em Configurações > Aparência > Personalizar fontes, usar 32 (200%) e zoom 100%; ver 360 e 1280px, nos dois temas, e abrir o menu. Esperado: nenhum texto cortado ou sobreposto; botões na tela (a marca pode quebrar); título de âncora ainda visível.
+   - e. S40: no inspetor, alongar um rótulo (por exemplo "Open Source e contribuições") e acrescentar o texto "PT / EN" ao lado do botão de tema. Esperado: o header quebra ou se acomoda sem cortar nem sobrepor.
+   - f. **Desfazer:** voltar a fonte ao tamanho anotado, zoom 100%, recarregar.
+
+⏳ 7. Armazenamento bloqueado
+   - a. S37: em Configurações > Privacidade e segurança > Configurações do site > dados do site no dispositivo, adicionar `http://localhost:4173` à lista de não permitidos (anotar o nome exato da opção na sua versão). Recarregar com o console aberto.
+   - b. Confirmar o bloqueio digitando `localStorage` no console. Esperado: erro de acesso.
+   - c. Recarregar e alternar o tema várias vezes. Esperado: abre escuro; o botão alterna durante a visita; nenhum erro no console vindo do site (o erro do passo b não conta); ao recarregar, escuro de novo.
+   - d. **Desfazer:** remover o endereço da lista.
+
+⏳ 8. Segundo motor: Firefox atual (anotar versão), janela sem extensões
+   - a. S38 (percurso do S18): repetir 1.b e 3.b, com console aberto. Esperado: o mesmo, sem erros.
+   - b. S38 (percurso do S23): repetir 2.a, 2.e, 2.f e 4.a (rede lenta nas ferramentas do Firefox). Esperado: escolha mantida, sem piscar.
+   - c. **Desfazer:** rede sem limite.
+
+⏳ 9. Guia de publicação e volta
+   - a. S8: ler `docs/publicacao-e-rollback.md`. Esperado: você entende a ordem do M1, quem faz cada passo, como voltar atrás e como saber se está saudável; está claro que o rollback **não foi exercitado**. Responder "aceito" ou o que falta.
+
+⏳ 10. Encerramento
+   - a. Conferir que todas as configurações dos passos 4 a 8 foram desfeitas e enviar as respostas e prints.
+   - b. O encerramento do `preview` é feito pelo assistente, com aprovação.

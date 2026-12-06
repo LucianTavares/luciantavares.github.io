@@ -30,6 +30,7 @@ function open(route: Route = home) {
 }
 
 const toggle = () => screen.getByRole('button', { name: 'Menu' });
+const themeButton = () => screen.getByRole('button', { name: 'Ativar tema claro' });
 const navigation = () => screen.getByRole('navigation', { name: 'Navegação principal' });
 const item = (name: string) => within(navigation()).getByRole('link', { name });
 const focused = () => document.activeElement;
@@ -95,8 +96,21 @@ describe('mobile menu', () => {
     await user.tab();
     expect(focused()).toBe(toggle());
     await user.tab();
-    // Nothing else is focusable on the page: the focus leaves it without passing through any item.
+    // From the menu button straight to the theme button, to its right, passing through no item.
+    expect(focused()).toBe(themeButton());
+    await user.tab();
     expect(focused()).toBe(document.body);
+  });
+
+  it('closes when the keyboard goes past the last item to the theme button', async () => {
+    const { user } = open();
+    toggle().focus();
+    await user.keyboard('{Enter}');
+
+    for (let step = 0; step < 6; step++) await user.tab();
+
+    expect(focused()).toBe(themeButton());
+    expectState(false);
   });
 
   it('puts the open items right after the button in the keyboard order', async () => {
@@ -273,7 +287,8 @@ describe('mobile menu', () => {
     applyHeaderStyles('desktop');
     render(<App route={home} content={content} buildYear={2030} />);
 
-    expect(screen.queryByRole('button')).toBeNull();
+    // The theme button is the only one left.
+    expect(screen.getAllByRole('button')).toEqual([themeButton()]);
     expect(within(navigation()).getAllByRole('link')).toHaveLength(5);
   });
 });
@@ -288,7 +303,7 @@ describe('without the script', () => {
   });
 
   it.each(routes.map((route) => [route.id, route] as const))(
-    '%s delivers the navigation in view, and gets the button only once the script runs',
+    '%s delivers the navigation in view, and gets the buttons only once the script runs',
     async (_id, route) => {
       applyHeaderStyles('mobile');
       const page = await renderOnServer(route);
@@ -309,6 +324,8 @@ describe('without the script', () => {
 
       expect(recoverable).not.toHaveBeenCalled();
       expectState(false);
+      // The menu button first, the theme button to its right.
+      expect(screen.getAllByRole('button')).toEqual([toggle(), themeButton()]);
     },
   );
 });

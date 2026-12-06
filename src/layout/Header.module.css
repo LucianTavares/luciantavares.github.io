@@ -77,7 +77,10 @@
 }
 
 @media (width <= 760px) {
+  /* With large text the brand breaks, even inside a word, before pushing a button off screen. */
   .brand {
+    min-width: 0;
+    overflow-wrap: anywhere;
     white-space: normal;
   }
 
@@ -94,6 +97,7 @@
   /* With the script ("data-menu"): brand and button on one row, the list behind the button. */
   .bar:has(.nav[data-menu]) {
     flex-wrap: nowrap;
+    column-gap: var(--space-gutter-sm);
   }
 
   .nav[data-menu] {

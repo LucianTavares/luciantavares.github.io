@@ -6,6 +6,7 @@ import { getContent } from './content';
 import { pageContent } from './head';
 import { mount } from './mount';
 import { type Route, routes } from './routes';
+import { openThemedPage } from './test/head-script';
 import { renderOnServer as render } from './test/server-render';
 
 let root: Root | undefined;
@@ -15,6 +16,9 @@ afterEach(async () => {
   root = undefined;
   document.body.replaceChildren();
   window.history.replaceState(null, '', '/');
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
+  document.head.replaceChildren();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -59,6 +63,27 @@ describe('hydration of pre-rendered pages', () => {
     expect(element.querySelector('h1')).toBe(delivered);
     expect(delivered?.textContent).toBe(pageContent(route, getContent(route.lang)).heading);
   });
+
+  it.each(cases)(
+    'hydrates %s at %s without divergence with the light theme saved',
+    async (_id, address, route) => {
+      const page = await render(route);
+      localStorage.setItem('lt-theme', 'light');
+      openThemedPage();
+      const element = container(page.routeId, page.html, page.year);
+      const delivered = element.querySelector('h1');
+      expect(element.querySelector('button')).toBeNull();
+      window.history.replaceState(null, '', address);
+
+      const { recoverable, consoleError } = await hydrate(element);
+
+      expect(recoverable).not.toHaveBeenCalled();
+      expect(consoleError).not.toHaveBeenCalled();
+      expect(element.querySelector('h1')).toBe(delivered);
+      expect(document.documentElement.dataset.theme).toBe('light');
+      expect(element.querySelector('button[aria-label="Ativar tema escuro"]')).not.toBeNull();
+    },
+  );
 
   it('reports a divergence, proving the check above can fail', async () => {
     const page = await render(routes[0] as Route);

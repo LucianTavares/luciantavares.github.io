@@ -17,8 +17,12 @@ const content = getContent('pt-BR');
 const home = routes[0] as Route;
 const byId = routes.map((route) => [route.id, route] as const);
 
-// Styles applied by hand by a test must not reach the next one.
-afterEach(() => document.head.replaceChildren());
+// Styles applied by hand and a theme chosen by a test must not reach the next one.
+afterEach(() => {
+  document.head.replaceChildren();
+  delete document.documentElement.dataset.theme;
+  localStorage.clear();
+});
 
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
 
@@ -93,14 +97,15 @@ describe('page frame', () => {
     expect(target?.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('follows the reading order with the keyboard: skip link, brand and sections', async () => {
+  it('follows the reading order with the keyboard: skip link, brand, sections and theme', async () => {
     applyHeaderStyles('desktop');
     render(<App route={home} content={content} buildYear={2030} />);
     const visited: (string | null)[] = [];
 
-    for (let step = 0; step < 7; step++) {
+    for (let step = 0; step < 8; step++) {
       await userEvent.tab();
-      visited.push(document.activeElement?.getAttribute('href') ?? null);
+      const element = document.activeElement;
+      visited.push(element?.getAttribute('href') ?? element?.getAttribute('aria-label') ?? null);
     }
 
     expect(visited).toEqual([
@@ -111,6 +116,7 @@ describe('page frame', () => {
       '/#opensource',
       '/#trajetoria',
       '/#contato',
+      'Ativar tema claro',
     ]);
   });
 
@@ -242,6 +248,20 @@ describe('texts come only from the content of the language', () => {
 
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(unmarked(container)).toEqual([]);
+  });
+
+  it.each(byId)('on %s, with the theme button in both states', async (_id, route) => {
+    const { container } = render(<App route={route} content={fake} buildYear={2030} />);
+
+    for (const [shown, next] of [
+      ['Ativar tema claro', 'Ativar tema escuro'],
+      ['Ativar tema escuro', 'Ativar tema claro'],
+    ] as const) {
+      const button = screen.getByRole('button', { name: marked(shown) });
+      expect(unmarked(container)).toEqual([]);
+      await userEvent.click(button);
+      expect(button.getAttribute('aria-label')).toBe(marked(next));
+    }
   });
 
   it('detects a text or a text attribute written outside the dictionary', () => {

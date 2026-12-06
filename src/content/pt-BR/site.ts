@@ -6,6 +6,10 @@ export const site: SiteContent = {
   skipLink: 'Pular para o conteúdo',
   navigationLabel: 'Navegação principal',
   menuLabel: 'Menu',
+  themeLabels: {
+    light: 'Ativar tema claro',
+    dark: 'Ativar tema escuro',
+  },
   sections: {
     sobre: 'Sobre',
     apps: 'Apps',

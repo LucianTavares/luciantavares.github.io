@@ -7,6 +7,7 @@
 - Na primeira visita o tema é sempre escuro; o visitante pode trocar e a escolha fica salva.
 - O mockup está em `design/apps/stitch_lucian_tavares_portfolio_redesign/`. Ícones e prints reais ainda não foram adicionados.
 - Perguntas 4 a 7 e 9 a 13 da story ficam para antes do B2 e do B3.
+- Registro de 2026-12-05 (para o B3): com OK do usuário, 4 capturas reais do Com Deus (1080×2400) copiadas para `design/apps/comdeus/` e 4 artes da loja do Movimentos de Amor em retrato (1080×1920) para `design/apps/movimentos-de-amor/`. "Ana" na tela do Com Deus é nome de exemplo. Os textos bíblicos exibidos creditam Biblica Open Nova Bíblia Viva (CC BY-SA 4.0): a página deve repetir o crédito. Prints do Glicemia seguem em baixa resolução.
 - Decisão do usuário (2026-12-04, revisão da T7): aceitas a lista do menu sobre a página, o ícone "fechar" com o menu aberto e os itens na cor secundária.
 - Decisão do usuário (2026-12-04, antes da T8): o botão de tema fica à direita do botão de menu (ordem inversa à do mockup).
 - Decisão do usuário (2026-12-04, antes da T7): favicon como monograma "LT" em SVG na cor de destaque do design, conferido por ele no navegador.
