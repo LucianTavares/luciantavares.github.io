@@ -79,6 +79,8 @@ export type HomeContent = PageContent & {
     flow: readonly string[];
     flowNote: string;
     cta: string;
+    presentationCta: string;
+    downloadCta: string;
   };
   process: SectionHeading & { steps: readonly TitledText[] };
   career: SectionHeading & { intro: string; roles: readonly CareerRole[] };
