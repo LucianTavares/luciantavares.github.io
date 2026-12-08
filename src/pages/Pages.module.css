@@ -73,6 +73,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
 
+.wide {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 .heading,
 .content {
   display: flex;

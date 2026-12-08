@@ -81,6 +81,15 @@ export type HomeContent = PageContent & {
     cta: string;
     presentationCta: string;
     downloadCta: string;
+    deck: {
+      title: string;
+      note: string;
+      previous: string;
+      next: string;
+      position: (current: number, total: number) => string;
+      /** One description for each slide, in order. */
+      slides: readonly string[];
+    };
   };
   process: SectionHeading & { steps: readonly TitledText[] };
   career: SectionHeading & { intro: string; roles: readonly CareerRole[] };

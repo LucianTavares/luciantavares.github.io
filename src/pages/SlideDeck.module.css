@@ -1,0 +1,91 @@
+/* The stage of the presentation: an accent frame sets it apart from the other panels. */
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-gutter-md);
+  padding: var(--space-gutter-lg);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-container-low);
+}
+
+.deck h3 {
+  margin: 0;
+}
+
+.bar,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-gutter-md);
+}
+
+.track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  border-radius: var(--radius-default);
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track li {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.track img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.progress {
+  appearance: none;
+  width: 100%;
+  height: var(--space-gutter-xs);
+  border: 0;
+  background-color: var(--color-outline-variant);
+}
+
+.progress::-webkit-progress-bar {
+  background-color: var(--color-outline-variant);
+}
+
+.progress::-webkit-progress-value {
+  background-color: var(--color-accent);
+}
+
+.progress::-moz-progress-bar {
+  background-color: var(--color-accent);
+}
+
+.position {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-lg-size);
+}
+
+.controls button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.forward {
+  scale: -1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (width <= 760px) {
+  .deck {
+    padding: var(--space-gutter-sm);
+  }
+}
