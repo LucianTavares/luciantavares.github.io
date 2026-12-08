@@ -6,6 +6,9 @@ export const links = {
   beltcrew: 'https://github.com/LucianTavares/beltcrew',
 } as const;
 
+/** BeltCrew slides, served from "public/". Only available in Portuguese. */
+export const beltcrewPresentation = '/beltcrew/beltcrew-visao-de-produto.pdf';
+
 /** Each address as it is written on screen: without scheme. */
 export const linkText = (href: string) => href.replace(/^(mailto:|https:\/\/)/, '');
 

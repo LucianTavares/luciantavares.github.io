@@ -1,9 +1,10 @@
+import { existsSync } from 'node:fs';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 import { getContent } from './content';
 import { appData, appIds } from './content/apps';
-import { links } from './content/links';
+import { beltcrewPresentation, links } from './content/links';
 import type { SiteContent } from './content/types';
 import { appPath, homePath, langs, type Route, routes } from './routes';
 
@@ -107,6 +108,20 @@ describe.each(langs)('Home page in %s', (lang) => {
     expect(hrefs()).toEqual(
       expect.arrayContaining([links.beltcrew, links.email, links.linkedin, links.github]),
     );
+  });
+
+  it('opens the BeltCrew presentation in a new tab and offers it for download', () => {
+    render(page(id));
+    const { presentationCta, downloadCta } = content.home.openSource;
+    const view = main().getByRole('link', { name: presentationCta });
+    const download = main().getByRole('link', { name: downloadCta });
+
+    expect(view.getAttribute('href')).toBe(beltcrewPresentation);
+    expect(view.getAttribute('target')).toBe('_blank');
+    expect(view.getAttribute('rel')).toBe('noreferrer');
+    expect(download.getAttribute('href')).toBe(beltcrewPresentation);
+    expect(download.hasAttribute('download')).toBe(true);
+    expect(existsSync(`public${beltcrewPresentation}`)).toBe(true);
   });
 });
 

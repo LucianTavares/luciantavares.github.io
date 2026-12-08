@@ -6,7 +6,7 @@ import { classes } from '../components/classes.ts';
 import { Heading, Label, Text } from '../components/Typography.tsx';
 import { appData, appIds } from '../content/apps.ts';
 import { useContent } from '../content/context.ts';
-import { links, linkText } from '../content/links.ts';
+import { beltcrewPresentation, links, linkText } from '../content/links.ts';
 import { type SectionId, sectionHref } from '../content/sections.ts';
 import type { SectionHeading } from '../content/types.ts';
 import { appPath } from '../routes.ts';
@@ -204,6 +204,18 @@ export function HomePage() {
         <div className={styles.actions}>
           <Button variant="secondary" href={links.beltcrew} icon="arrow_outward">
             {openSource.cta}
+          </Button>
+          <Button
+            variant="secondary"
+            href={beltcrewPresentation}
+            icon="picture_as_pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {openSource.presentationCta}
+          </Button>
+          <Button variant="secondary" href={beltcrewPresentation} download>
+            {openSource.downloadCta}
           </Button>
         </div>
       </Section>

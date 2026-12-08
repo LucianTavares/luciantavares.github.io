@@ -64,13 +64,15 @@ export const site: SiteContent = {
       title: 'BeltCrew',
       badges: ['Open source', 'MIT'],
       paragraphs: [
-        'An open source, stack-agnostic AI engineering harness that organizes your coding assistant as a crew with defined roles.',
+        'BeltCrew is an open source harness for LLM coding agents. It orchestrates a multi-agent team (PO, Architect, Tech Lead, Dev and QA) with small, focused context, a specification approved before the code and independent verification with evidence.',
         'The scope of a block of work is approved once. The crew plans, splits it into tasks, implements, reviews and verifies, and nothing is reported as done without evidence.',
       ],
       flowLabel: 'Crew flow',
       flow: ['Product Owner', 'Architect', 'Tech Lead', 'Developer', 'QA'],
       flowNote: 'The Architect only joins for design decisions.',
       cta: 'See BeltCrew on GitHub',
+      presentationCta: 'View presentation (PDF, in Portuguese)',
+      downloadCta: 'Download presentation (PDF, in Portuguese)',
     },
     process: {
       index: '04 // Process',
@@ -144,6 +146,8 @@ export const site: SiteContent = {
         'CI/CD',
         'DDD',
         'Observability',
+        'LLM Agents',
+        'Multi-Agent Orchestration',
       ],
     },
     contact: {
