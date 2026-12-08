@@ -6,11 +6,12 @@ import { classes } from '../components/classes.ts';
 import { Heading, Label, Text } from '../components/Typography.tsx';
 import { appData, appIds } from '../content/apps.ts';
 import { useContent } from '../content/context.ts';
-import { beltcrewPresentation, links, linkText } from '../content/links.ts';
+import { links, linkText } from '../content/links.ts';
 import { type SectionId, sectionHref } from '../content/sections.ts';
 import type { SectionHeading } from '../content/types.ts';
 import { appPath } from '../routes.ts';
 import styles from './Pages.module.css';
+import { SlideDeck } from './SlideDeck.tsx';
 
 type SectionProps = {
   /** Anchor of the navigation. Sections outside the navigation take another identifier. */
@@ -20,10 +21,12 @@ type SectionProps = {
   split?: boolean;
   /** Content under the title, in the column of the heading. */
   aside?: ReactNode;
+  /** Content under both columns, across the whole width. */
+  wide?: ReactNode;
   children: ReactNode;
 };
 
-function Section({ id, heading, split, aside, children }: SectionProps) {
+function Section({ id, heading, split, aside, wide, children }: SectionProps) {
   const titleId = `${id}-titulo`;
   return (
     // Focusable by script and by the anchor only: the focus follows the chosen item.
@@ -41,6 +44,7 @@ function Section({ id, heading, split, aside, children }: SectionProps) {
         {aside}
       </div>
       <div className={styles.content}>{children}</div>
+      {wide && <div className={styles.wide}>{wide}</div>}
     </section>
   );
 }
@@ -174,6 +178,7 @@ export function HomePage() {
         id="opensource"
         heading={{ index: openSource.index, title: openSource.title }}
         split
+        wide={<SlideDeck />}
         aside={
           <div className={styles.badges}>
             {openSource.badges.map((badge) => (
@@ -204,18 +209,6 @@ export function HomePage() {
         <div className={styles.actions}>
           <Button variant="secondary" href={links.beltcrew} icon="arrow_outward">
             {openSource.cta}
-          </Button>
-          <Button
-            variant="secondary"
-            href={beltcrewPresentation}
-            icon="picture_as_pdf"
-            target="_blank"
-            rel="noreferrer"
-          >
-            {openSource.presentationCta}
-          </Button>
-          <Button variant="secondary" href={beltcrewPresentation} download>
-            {openSource.downloadCta}
           </Button>
         </div>
       </Section>

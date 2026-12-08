@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
 import { getContent } from './content';
 import { appData, appIds } from './content/apps';
 import { beltcrewPresentation, links } from './content/links';
+import { slides } from './content/slides';
 import type { SiteContent } from './content/types';
 import { appPath, homePath, langs, type Route, routes } from './routes';
 
@@ -108,6 +109,25 @@ describe.each(langs)('Home page in %s', (lang) => {
     expect(hrefs()).toEqual(
       expect.arrayContaining([links.beltcrew, links.email, links.linkedin, links.github]),
     );
+  });
+
+  it('shows every slide of the presentation and moves between them', () => {
+    render(page(id));
+    const { deck } = content.home.openSource;
+    const track = within(main().getByRole('list', { name: deck.title }));
+    const previous = main().getByRole('button', { name: deck.previous }) as HTMLButtonElement;
+    const next = main().getByRole('button', { name: deck.next }) as HTMLButtonElement;
+
+    expect(deck.slides).toHaveLength(slides.length);
+    expect(track.getAllByRole('img').map((image) => image.getAttribute('alt'))).toEqual(
+      deck.slides,
+    );
+    expect(previous.disabled).toBe(true);
+    for (let step = 1; step < slides.length; step += 1) fireEvent.click(next);
+    expect(main().getByText(deck.position(slides.length, slides.length))).toBeDefined();
+    expect(next.disabled).toBe(true);
+    fireEvent.click(previous);
+    expect(main().getByText(deck.position(slides.length - 1, slides.length))).toBeDefined();
   });
 
   it('opens the BeltCrew presentation in a new tab and offers it for download', () => {

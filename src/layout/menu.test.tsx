@@ -291,8 +291,8 @@ describe('mobile menu', () => {
     applyHeaderStyles('desktop');
     render(<App route={home} content={content} buildYear={2030} />);
 
-    // The theme button is the only one left.
-    expect(screen.getAllByRole('button')).toEqual([themeButton()]);
+    // The theme button is the only one left in the header.
+    expect(within(screen.getByRole('banner')).getAllByRole('button')).toEqual([themeButton()]);
     expect(within(navigation()).getAllByRole('link')).toHaveLength(5);
   });
 });
@@ -333,7 +333,7 @@ describe('without the script', () => {
       expect(toggle().getAttribute('aria-expanded')).toBe('false');
       expect(links()).toHaveLength(0);
       // The menu button first, the theme button to its right.
-      expect(screen.getAllByRole('button')).toEqual([
+      expect(within(screen.getByRole('banner')).getAllByRole('button')).toEqual([
         toggle(),
         screen.getByRole('button', { name: themeLabels.light }),
       ]);
