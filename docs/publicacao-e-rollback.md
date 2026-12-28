@@ -102,6 +102,15 @@ jobs:
 
 Depois do M1, `redesign` é encerrada; os blocos seguintes usam branches curtas com PR para `main`.
 
+## Apresentação do BeltCrew
+
+O fluxo **Deploy** baixa o PDF de `docs/apresentacao/beltcrew-apresentacao.pdf` no `main` do BeltCrew e gera os slides antes do build. Ele roda a cada push em `main`, todo dia às 06h (Brasília) e pelo botão **Run workflow**. O que mudar no PDF vai ao ar sem revisão aqui.
+
+- **Falha** (PDF movido, renomeado ou inválido): o fluxo fica vermelho e a publicação anterior permanece. Enquanto falhar, nenhuma outra mudança do site é publicada; corrija o caminho em `scripts/sync-presentation.ts`.
+- **PDF ruim no ar:** corrija no BeltCrew e use **Run workflow**. Para parar a automação, remova o passo `sync-presentation` do `deploy.yml`; o site volta à cópia do repositório.
+- O GitHub desativa o agendamento após 60 dias sem atividade no repositório; reative em **Actions**.
+- A cópia no repositório serve ao desenvolvimento local e pode ficar atrás. Para atualizá-la: `node scripts/sync-presentation.ts`.
+
 ## Sinais de saúde
 
 Não há analytics nem logs de acesso, e erros no navegador dos visitantes não são coletados. Saudável significa:
