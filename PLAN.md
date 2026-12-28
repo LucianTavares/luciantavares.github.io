@@ -12,19 +12,31 @@ Peso do B1 aprovado em 2026-12-04; pesos de B2 a B5 conforme proposta da `story.
 | B2 Home | 25 | 25 | aceito e publicado |
 | B3 Páginas dos apps e M1 | 22 | 22 | aceito; M1 publicado em 2026-12-06 |
 | B4 PT-BR/EN | 15 | 15 | aceito e publicado |
-| B5 SEO e auditoria (M3) | 13 | 0 | publicado; falta a prova no endereço público (Lighthouse, prévia de compartilhamento) |
-| **Total** | **100** | **87** | |
+| B5 SEO e auditoria (M3) | 13 | 13 | publicado; Lighthouse público 100 em 2026-12-06; prévia de compartilhamento (LinkedIn) pendente |
+| **Total** | **100** | **100** | |
 
-O usuário aceitou o resultado em 2026-12-06 ("ficou excelente"). B1 a B4 receberam crédito com as ressalvas da coluna Situação; B2 a B5 não tiveram revisão do Tech Lead nem relatório do QA (processo encurtado por decisão de 2026-12-05). B5 só recebe crédito com a prova pública.
+O usuário aceitou o resultado em 2026-12-06 ("ficou excelente"). B1 a B4 receberam crédito com as ressalvas da coluna Situação; B2 a B5 não tiveram revisão do Tech Lead nem relatório do QA (processo encurtado por decisão de 2026-12-05). B5 recebeu crédito em 2026-12-06, com o Lighthouse medido no endereço público.
 
 ## Estado atual (3 a 5 linhas por bloco)
+
+### Apresentação do BeltCrew (fora do épico), publicada em 2026-12-07
+
+- Mudou: a seção do BeltCrew cita LLM e multiagente, mostra a apresentação em 14 slides com setas e permite ver ou baixar o PDF; a Stack ganhou "LLM Agents" e "Multi-Agent Orchestration" (PT-BR e EN). PRs #6 e #7 mergeados (`d97d6e9`); decisões em `.beltcrew/work/beltcrew-apresentacao/decisions.md`.
+- Validação: `validate` 755 testes (simulado em jsdom), build, `check-dist` e CI ok; setas conferidas em Chrome headless local e pelo usuário. No ar: deploy com sucesso; `/` e `/en/` com os 14 slides, PDF e `/app-ads.txt` respondendo (conferido por `curl`).
+- Pendências: celular real (toque), tema claro, Safari, Firefox e Lighthouse da Home com os slides (o 100 de 2026-12-06 é anterior). Arrastar com o mouse não funciona (aceito). Se o PDF mudar, gerar as imagens de novo.
+- Próximo passo: o usuário confere o site publicado no celular.
+
+| Entrega | Situação | Data | Validação |
+| --- | --- | --- | --- |
+| Texto, tags e PDF (PR #6) | publicada | 2026-12-07 | `validate` (748), build e CI ok |
+| Slides na página (PR #7) | publicada | 2026-12-07 | `validate` (755), build e CI ok; manual parcial |
 
 ### Blocos B2 a B5 e T9 — Redesign completo, publicado em 2026-12-06
 
 - Mudou: o site novo está no ar em `luciantavares.github.io` (Home, 3 apps, PT-BR e `/en/`, SEO, Open Graph, sitemap e robots), publicado pelo GitHub Actions. Merge do PR #4 em `main` (`a03ff51`); tag `pre-redesign` em `bc65ab0` marca o site antigo.
-- Validação: `validate` 746 testes (simulado em jsdom), build e `check-dist` ok, `npm audit` 0, Lighthouse 13.7.0 local 100 nas 4 categorias. No ar (2026-12-06): Home, `/en/`, 3 apps, sitemap, robots, imagem de compartilhamento, 404 e redirecionamento sem barra conferidos por `curl`; `/app-ads.txt` idêntico e 3 páginas legais iguais ao antes.
-- Pendências: Lighthouse e prévia de compartilhamento (LinkedIn) no endereço público; roteiro manual (celular real, Safari, Firefox, teclado, leitor de tela, C11); rollback nunca exercitado. Detalhes em `.beltcrew/work/B1/final-report.md`.
-- Próximo passo: o usuário faz o roteiro manual; depois, medir o Lighthouse público para creditar o B5. `redesign` está encerrada (o guia manda usar branches curtas com PR para `main`).
+- Validação: `validate` 746 testes (simulado em jsdom), build e `check-dist` ok, `npm audit` 0, Lighthouse 13.7.0 local 100 nas 4 categorias. No endereço público (2026-12-06, 5 páginas, celular e computador): 100 nas 4 categorias, CLS 0, TBT 0, LCP de 0,3 a 1,3 s. No ar (2026-12-06): Home, `/en/`, 3 apps, sitemap, robots, imagem de compartilhamento, 404 e redirecionamento sem barra conferidos por `curl`; `/app-ads.txt` idêntico e 3 páginas legais iguais ao antes.
+- Pendências: prévia de compartilhamento (LinkedIn); roteiro manual (celular real, Safari, Firefox, teclado, leitor de tela, C11); rollback nunca exercitado. Detalhes em `.beltcrew/work/B1/final-report.md`.
+- Próximo passo: o usuário faz o roteiro manual; depois, conferir a prévia no LinkedIn. `redesign` está encerrada (o guia manda usar branches curtas com PR para `main`).
 
 ### Bloco B1 — Base do novo portfólio
 
