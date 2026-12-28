@@ -45,13 +45,14 @@ export function SlideDeck() {
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroller must be reachable by keyboard.
         tabIndex={0}
       >
-        {slides.map((src, index) => (
+        {slides.map(({ src, text }) => (
           <li key={src}>
             <img
               src={src}
               width={slideSize.width}
               height={slideSize.height}
-              alt={deck.slides[index]}
+              alt={text}
+              lang="pt-BR"
               loading="lazy"
             />
           </li>

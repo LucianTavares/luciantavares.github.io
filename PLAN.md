@@ -19,6 +19,12 @@ O usuário aceitou o resultado em 2026-12-06 ("ficou excelente"). B1 a B4 recebe
 
 ## Estado atual (3 a 5 linhas por bloco)
 
+### Apresentação automática do BeltCrew (fora do épico), 2026-12-27, em PR
+
+- Mudou: o fluxo Deploy passa a baixar o PDF do `main` do BeltCrew e gerar os slides (diário às 06h, a cada push em `main` e manual); PDF novo com 18 páginas. Detalhes no guia de publicação.
+- Validação: `validate` 760 testes (simulado em jsdom), build e `check-dist` ok; script executado nesta máquina com o PDF real. O passo no GitHub Actions ainda não rodou.
+- Pendências: publicar; conferir no navegador e no celular. Próximo passo: o usuário faz o merge do PR.
+
 ### Apresentação do BeltCrew (fora do épico), publicada em 2026-12-07
 
 - Mudou: a seção do BeltCrew cita LLM e multiagente, mostra a apresentação em 14 slides com setas e permite ver ou baixar o PDF; a Stack ganhou "LLM Agents" e "Multi-Agent Orchestration" (PT-BR e EN). PRs #6 e #7 mergeados (`d97d6e9`); decisões em `.beltcrew/work/beltcrew-apresentacao/decisions.md`.

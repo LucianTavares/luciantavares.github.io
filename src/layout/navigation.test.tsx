@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { getContent } from '../content';
 import { bibleLinks, links, linkText } from '../content/links';
+import { slides } from '../content/slides';
 import type { SiteContent } from '../content/types';
 import { renderHead } from '../head';
 import { addressIn, homePath, langs, legalPaths, type Route, routes } from '../routes';
@@ -250,11 +251,13 @@ describe('texts come only from the content of the language', () => {
     return { ...fake, home: { ...fake.home, highlight: fake.home.heading } };
   }
 
-  /** Addresses written on screen, and the numbering of the lists. */
+  /** Addresses written on screen, the numbering of the lists and the texts of the slides. */
   const NOT_FROM_THE_DICTIONARY = [
     ...Object.values(links).map(linkText),
     ...Object.values(bibleLinks),
     ...['01', '02', '03', '04', '05'],
+    // Taken from the PDF of the presentation, which only exists in Portuguese.
+    ...slides.map((slide) => slide.text),
   ];
 
   /** Tags of the head whose content is not a text of the language. */

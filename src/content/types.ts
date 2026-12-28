@@ -87,8 +87,6 @@ export type HomeContent = PageContent & {
       previous: string;
       next: string;
       position: (current: number, total: number) => string;
-      /** One description for each slide, in order. */
-      slides: readonly string[];
     };
   };
   process: SectionHeading & { steps: readonly TitledText[] };

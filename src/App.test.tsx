@@ -118,10 +118,11 @@ describe.each(langs)('Home page in %s', (lang) => {
     const previous = main().getByRole('button', { name: deck.previous }) as HTMLButtonElement;
     const next = main().getByRole('button', { name: deck.next }) as HTMLButtonElement;
 
-    expect(deck.slides).toHaveLength(slides.length);
-    expect(track.getAllByRole('img').map((image) => image.getAttribute('alt'))).toEqual(
-      deck.slides,
-    );
+    const images = track.getAllByRole('img');
+    expect(slides.length).toBeGreaterThan(1);
+    expect(images.map((image) => image.getAttribute('alt'))).toEqual(slides.map((s) => s.text));
+    expect(slides.every((slide) => slide.src && slide.text)).toBe(true);
+    expect(images.every((image) => image.getAttribute('lang') === 'pt-BR')).toBe(true);
     expect(previous.disabled).toBe(true);
     for (let step = 1; step < slides.length; step += 1) fireEvent.click(next);
     expect(main().getByText(deck.position(slides.length, slides.length))).toBeDefined();
