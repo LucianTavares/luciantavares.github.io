@@ -1,0 +1,1 @@
+- [Commands per task](tasks-separate-commands.md) — list approval-bound commands before/during/after each task; Developer cannot ask the user
